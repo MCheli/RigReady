@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.0 (not released)
+
+### Changed
+
+- Electron, which RigReady is built on, is updated to 44.12.1 (Node.js 24.23.0). The tool that builds the installer (electron-builder) now unpacks with node-tar 8, and the build tools start programs with cross-spawn 7.1.2; both close the advisories published against their earlier versions, and neither is part of the installed app.
+
 ## 2.1.0 (2026-11-27)
 
 Nuclear Option joins DCS World and iRacing as a game whose bindings RigReady reads and changes.
