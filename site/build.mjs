@@ -661,7 +661,7 @@ function plain(md, fromFile, pageUrl) {
     .map((line) => {
       if (/^\s*```/.test(line)) fenced = !fenced;
       if (fenced || /^\s*```/.test(line)) return line;
-      if (/^!\[.*\]\(.*\)\s*$/.test(line)) return '';
+      if (/^!\[.*\]\(.*\)$/.test(line.trim())) return '';
       return line
         .split(/(`[^`]*`)/)
         .map((part, i) =>
