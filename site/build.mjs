@@ -26,8 +26,9 @@
 // the repository's own documents. .github/workflows/site.yml runs this and publishes _site.
 //
 // Every page has what a search engine needs: a title, a description, a canonical URL and Open
-// Graph tags (site/layout.html), and the manual's pages a BreadcrumbList; sitemap.xml and
-// robots.txt list the whole site. The build fails on a page of the manual without front matter,
+// Graph tags (site/layout.html); the home page schema.org WebSite and SoftwareApplication data, and
+// the docs pages a TechArticle and (the manual's) a BreadcrumbList; sitemap.xml and robots.txt list
+// the whole site, and llms.txt and llms-full.txt give AI assistants the docs. The build fails on a page of the manual without front matter,
 // a title or a description, a section folder without index.md, a link to a page of the manual
 // that does not exist, and any link to a page or file of the site that was not built.
 
@@ -74,6 +75,12 @@ function fill(template, slots, name) {
     return slots[key];
   });
 }
+
+/** schema.org data for a page's <head>. */
+const jsonLd = (data) =>
+  `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...data }).replace(/</g, '\\u003c')}</script>`;
+const AUTHOR = { '@type': 'Person', name: 'Mark Cheli', url: 'https://markcheli.com' };
+const SITE_URL = `https://${DOMAIN}/`;
 
 const megabytes = (bytes) => `${Math.round(bytes / 1024 / 1024)} MB`;
 const longDate = (iso) =>
@@ -206,7 +213,7 @@ function page({ path: urlPath, page: kind, title, description, main, head = '' }
     },
     'site/layout.html'
   );
-  pages.push({ path: urlPath, html });
+  pages.push({ path: urlPath, title, description, html });
 }
 
 // Home --------------------------------------------------------------------------------------
@@ -229,12 +236,37 @@ const getActions = stable
   : `<a class="button primary" href="/download/">${ICON_DOWNLOAD}Get version 2.0</a>
 <a class="button" href="${START}">${ICON_BOOK}Getting started</a>`;
 
+const HOME_DESCRIPTION =
+  'A free, open-source Windows app for flight and racing sim rigs that does the work around the game, from setting up your controls to putting your desk back.';
+// What search engines and AI search read about the app: only facts the site states.
+const homeHead = [
+  jsonLd({
+    '@type': 'WebSite',
+    name: 'RigReady',
+    url: SITE_URL,
+    description: HOME_DESCRIPTION,
+    author: AUTHOR,
+  }),
+  jsonLd({
+    '@type': 'SoftwareApplication',
+    name: 'RigReady',
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Windows 10, Windows 11',
+    url: SITE_URL,
+    description: HOME_DESCRIPTION,
+    author: AUTHOR,
+    license: `${REPO_URL}/blob/main/LICENSE`,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    ...(stable ? { softwareVersion: stable.version, downloadUrl: stable.installer.url } : {}),
+  }),
+].join('\n');
+
 page({
   path: '/',
   page: 'home',
   title: 'RigReady: less time on rig chores, more time flying and racing',
-  description:
-    'A free, open-source Windows app for flight and racing sim rigs that does the work around the game, from setting up your controls to putting your desk back.',
+  description: HOME_DESCRIPTION,
+  head: homeHead,
   main: fill(
     await read('site/pages/home.html'),
     { HERO_ACTIONS: heroActions, GET_NOTE: getNote, GET_ACTIONS: getActions, REPO_URL },
@@ -409,7 +441,6 @@ function crumbs(trail) {
     )
     .join('')}</ol></nav>`;
   const data = {
-    '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: trail.map((c, i) => ({
       '@type': 'ListItem',
@@ -418,8 +449,7 @@ function crumbs(trail) {
       item: `https://${DOMAIN}${c.url}`,
     })),
   };
-  const head = `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
-  return { html, head };
+  return { html, head: jsonLd(data) };
 }
 
 function pager(prev, next) {
@@ -441,12 +471,21 @@ const cards = (items) =>
 
 function docsPage({ path: urlPath, key, title, description, article, trail, prev, next, source }) {
   const crumb = crumbs(trail);
+  const techArticle = jsonLd({
+    '@type': 'TechArticle',
+    headline: title.endsWith(DOCS_SUFFIX) ? title.slice(0, -DOCS_SUFFIX.length) : title,
+    description,
+    url: `https://${DOMAIN}${urlPath}`,
+    author: AUTHOR,
+    isPartOf: { '@type': 'WebSite', name: 'RigReady', url: SITE_URL },
+    about: { '@type': 'SoftwareApplication', name: 'RigReady', url: SITE_URL },
+  });
   page({
     path: urlPath,
     page: 'docs',
     title,
     description,
-    head: crumb.head,
+    head: [crumb.head, techArticle].filter(Boolean).join('\n'),
     main: fill(
       docsTemplate,
       {
@@ -463,6 +502,8 @@ function docsPage({ path: urlPath, key, title, description, article, trail, prev
 
 const contributing = {
   url: '/docs/contributing/',
+  description:
+    'How to set up RigReady for development, the rules a change follows, and how a pull request is checked.',
   title: sections(await read('CONTRIBUTING.md')).title ?? 'Contributing',
 };
 /** The manual in reading order, then the contributing guide. */
@@ -496,8 +537,7 @@ docsPage({
   path: contributing.url,
   key: 'contributing',
   title: 'Contributing to RigReady',
-  description:
-    'How to set up RigReady for development, the rules a change follows, and how a pull request is checked.',
+  description: contributing.description,
   source: 'CONTRIBUTING.md',
   trail: null,
   article: `<h1>${esc(contributing.title)}</h1>
@@ -540,8 +580,7 @@ const search = [
   {
     title: contributing.title,
     section: 'Project',
-    description:
-      'How to set up RigReady for development, the rules a change follows, and how a pull request is checked.',
+    description: contributing.description,
     url: contributing.url,
     headings: [],
   },
@@ -557,10 +596,94 @@ for (const page of moved) {
   await writeFile(path.join(dir, 'index.html'), redirectPage(page.to, page.title, DOMAIN));
 }
 await writeFile(path.join(OUT, 'CNAME'), `${DOMAIN}\n`);
+// Everyone may crawl; the search engines' and AI assistants' crawlers are named so it is explicit.
+const CRAWLERS = [
+  'Googlebot',
+  'Bingbot',
+  'GPTBot',
+  'OAI-SearchBot',
+  'ChatGPT-User',
+  'ClaudeBot',
+  'Claude-User',
+  'Claude-SearchBot',
+  'PerplexityBot',
+  'Perplexity-User',
+  'Applebot',
+  'Applebot-Extended',
+  'Google-Extended',
+];
 await writeFile(
   path.join(OUT, 'robots.txt'),
-  `User-agent: *\nAllow: /\nSitemap: https://${DOMAIN}/sitemap.xml\n`
+  `User-agent: *\nAllow: /\n\n${CRAWLERS.map((bot) => `User-agent: ${bot}\nAllow: /\n`).join('\n')}\nSitemap: https://${DOMAIN}/sitemap.xml\n`
 );
+
+// llms.txt (llmstxt.org): the site for AI assistants, a link per page with its description;
+// llms-full.txt: the same pages' text, the manual's markdown without its pictures.
+const abs = (url) => `https://${DOMAIN}${url}`;
+const llmsLink = (title, url, description) => `- [${title}](${abs(url)}): ${description}`;
+const llms = [
+  '# RigReady',
+  '',
+  `> ${HOME_DESCRIPTION}`,
+  '',
+  `RigReady is made by Mark Cheli, MIT licensed; the source is at ${REPO_URL}.${stable ? ` The current version is ${stable.version}: ${abs('/download/latest/')}.` : ''}`,
+  '',
+  '## Manual',
+  '',
+  llmsLink(manual.landing.title, manual.landing.url, manual.landing.description),
+  ...manual.sections.flatMap((s) => [
+    llmsLink(s.title, s.url, s.description),
+    ...s.pages.map((p) => llmsLink(p.title, p.url, p.description)),
+  ]),
+  llmsLink(contributing.title, contributing.url, contributing.description),
+  '',
+  '## Optional',
+  '',
+  ...pages
+    .filter((p) => !p.path.startsWith('/docs/') && p.path !== '/')
+    .map((p) => llmsLink(p.title, p.path, p.description)),
+  '',
+].join('\n');
+await writeFile(path.join(OUT, 'llms.txt'), llms);
+/**
+ * A document's markdown for llms-full.txt: its pictures left out, and its links (outside code)
+ * made the absolute URLs the site uses, since the file loses where each document lived.
+ */
+function plain(md, fromFile, pageUrl) {
+  const link = docLink(fromFile);
+  const target = (href) => {
+    const url = href.startsWith('#') ? pageUrl + href : link(href);
+    return url.startsWith('/') ? abs(url) : url;
+  };
+  let fenced = false;
+  return md
+    .split(/\r?\n/)
+    .map((line) => {
+      if (/^\s*```/.test(line)) fenced = !fenced;
+      if (fenced || /^\s*```/.test(line)) return line;
+      if (/^!\[.*\]\(.*\)$/.test(line.trim())) return '';
+      return line
+        .split(/(`[^`]*`)/)
+        .map((part, i) =>
+          i % 2 ? part : part.replace(/\]\(([^)\s]+)\)/g, (_, href) => `](${target(href)})`)
+        )
+        .join('');
+    })
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+const llmsFull = [
+  '# RigReady',
+  '',
+  `> ${HOME_DESCRIPTION}`,
+  '',
+  ...manual.pages.map(
+    (p) => `# ${p.title}\n\n${abs(p.url)}\n\n${plain(p.body, `${MANUAL_DIR}/${p.file}`, p.url)}\n`
+  ),
+  `# ${contributing.title}\n\n${abs(contributing.url)}\n\n${plain((await read('CONTRIBUTING.md')).replace(/^#\s+.*\n/, ''), 'CONTRIBUTING.md', contributing.url)}\n`,
+].join('\n');
+await writeFile(path.join(OUT, 'llms-full.txt'), llmsFull);
 await writeFile(
   path.join(OUT, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages

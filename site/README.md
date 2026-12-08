@@ -13,7 +13,7 @@ The website: a few static pages built from this repository by `build.mjs` and pu
 | `/docs/contributing/` | `CONTRIBUTING.md` |
 | `/other-tools/` | `pages/other-tools.html`, written by hand and dated: other tools that overlap parts of RigReady |
 
-Every page uses `layout.html` (head, header, footer). Every page has a title, a description, a canonical URL and Open Graph tags; the manual's pages also carry their breadcrumbs as schema.org data. `sitemap.xml` and `robots.txt` cover the whole site.
+Every page uses `layout.html` (head, header, footer). Every page has a title, a description, a canonical URL and Open Graph tags; the home page carries schema.org `WebSite` and `SoftwareApplication` data (version and download only once a release is out), the docs pages a `TechArticle` and the manual's pages their breadcrumbs. `sitemap.xml` and `robots.txt` cover the whole site; `robots.txt` lets everyone in and names the search engines' and AI assistants' crawlers. `llms.txt` ([llmstxt.org](https://llmstxt.org)) lists the manual's pages with their descriptions for AI assistants, and `llms-full.txt` is the manual's text in one file.
 
 ## What updates by itself
 
