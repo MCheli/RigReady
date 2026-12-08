@@ -645,14 +645,43 @@ const llms = [
   '',
 ].join('\n');
 await writeFile(path.join(OUT, 'llms.txt'), llms);
-const plain = (md) => md.replace(/^!\[.*\]\(.*\)\s*$/gm, '').replace(/\n{3,}/g, '\n\n').trim();
+/**
+ * A document's markdown for llms-full.txt: its pictures left out, and its links (outside code)
+ * made the absolute URLs the site uses, since the file loses where each document lived.
+ */
+function plain(md, fromFile, pageUrl) {
+  const link = docLink(fromFile);
+  const target = (href) => {
+    const url = href.startsWith('#') ? pageUrl + href : link(href);
+    return url.startsWith('/') ? abs(url) : url;
+  };
+  let fenced = false;
+  return md
+    .split(/\r?\n/)
+    .map((line) => {
+      if (/^\s*```/.test(line)) fenced = !fenced;
+      if (fenced || /^\s*```/.test(line)) return line;
+      if (/^!\[.*\]\(.*\)\s*$/.test(line)) return '';
+      return line
+        .split(/(`[^`]*`)/)
+        .map((part, i) =>
+          i % 2 ? part : part.replace(/\]\(([^)\s]+)\)/g, (_, href) => `](${target(href)})`)
+        )
+        .join('');
+    })
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
 const llmsFull = [
   '# RigReady',
   '',
   `> ${HOME_DESCRIPTION}`,
   '',
-  ...manual.pages.map((p) => `# ${p.title}\n\n${abs(p.url)}\n\n${plain(p.body)}\n`),
-  `# ${contributing.title}\n\n${abs(contributing.url)}\n\n${plain((await read('CONTRIBUTING.md')).replace(/^#\s+.*\n/, ''))}\n`,
+  ...manual.pages.map(
+    (p) => `# ${p.title}\n\n${abs(p.url)}\n\n${plain(p.body, `${MANUAL_DIR}/${p.file}`, p.url)}\n`
+  ),
+  `# ${contributing.title}\n\n${abs(contributing.url)}\n\n${plain((await read('CONTRIBUTING.md')).replace(/^#\s+.*\n/, ''), 'CONTRIBUTING.md', contributing.url)}\n`,
 ].join('\n');
 await writeFile(path.join(OUT, 'llms-full.txt'), llmsFull);
 await writeFile(
