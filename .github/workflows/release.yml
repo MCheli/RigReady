@@ -5,8 +5,9 @@ on:
     tags:
       - 'v*'
 
+# The token can only read the repository, except in the one job that creates the release.
 permissions:
-  contents: write
+  contents: read
 
 # Three stages. `prepare` fails an undated changelog or a mismatched tag in seconds; `tests`
 # is CI's own workflow (the check, the three scenario shards and the packaged smoke, side by
@@ -53,6 +54,9 @@ jobs:
     name: Build and release
     runs-on: windows-latest
     needs: [prepare, tests]
+    # The only job that writes: the draft release and its files, in the last step.
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
