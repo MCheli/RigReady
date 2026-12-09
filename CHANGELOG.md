@@ -5,6 +5,7 @@
 ### Changed
 
 - Electron, which RigReady is built on, is updated to 44.12.1 (Node.js 24.23.0). The tool that builds the installer (electron-builder) now unpacks with node-tar 8, and the build tools start programs with cross-spawn 7.1.2; both close the advisories published against their earlier versions, and neither is part of the installed app.
+- The tool that packs the app into its archive (@electron/asar) is updated to 4.3.4, which brings glob 14.0.9 to the build tools in place of glob 7. Neither is part of the installed app.
 
 ## 2.1.0 (2026-11-27)
 
