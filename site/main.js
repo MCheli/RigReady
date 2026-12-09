@@ -486,14 +486,15 @@
 
   // GitHub Pages lets the browser keep a page for ten minutes and its header can't be changed, so
   // an open page asks /version.json (written by build.mjs) whether a newer site was deployed and
-  // reloads when it was. It asks when the tab comes back, and every five minutes while it is
-  // visible, at most once in 30 seconds. Someone typing in a field keeps the page until the next
-  // time the tab comes back. A failed check changes nothing.
+  // reloads when it was. It asks when the page is shown (a cached page included), when the tab
+  // comes back, and every five minutes while it is visible, at most once in 30 seconds. Someone
+  // typing in a field keeps the page until the next time the tab comes back. A failed check
+  // changes nothing.
   function setupUpdateCheck() {
     const meta = document.querySelector('meta[name="build-id"]');
     const build = meta && meta.content;
     if (!build || !window.fetch) return;
-    const RELOADED = 'rigready-reloaded';
+    const RELOADED = `rigready-reloaded:${location.pathname}`;
     let lastCheck = 0;
     let newer = null;
 
@@ -503,13 +504,14 @@
     };
 
     const reload = (next) => {
-      // Not twice for the same build within a minute, so a stale cache can't loop the page.
+      // Not twice for the same build within a minute, so a stale cache can't loop the page; and
+      // not at all when that can't be remembered.
       try {
         const last = JSON.parse(sessionStorage.getItem(RELOADED) || 'null');
         if (last && last.build === next && Date.now() - last.at < 60000) return;
         sessionStorage.setItem(RELOADED, JSON.stringify({ build: next, at: Date.now() }));
       } catch {
-        // No sessionStorage: reload all the same.
+        return;
       }
       location.reload();
     };
@@ -536,9 +538,7 @@
 
     document.addEventListener('visibilitychange', check);
     window.addEventListener('focus', check);
-    window.addEventListener('pageshow', (event) => {
-      if (event.persisted) check();
-    });
+    window.addEventListener('pageshow', check);
     setInterval(check, 5 * 60 * 1000);
   }
 })();

@@ -69,11 +69,15 @@ const read = (file) => readFile(path.join(ROOT, file), 'utf8');
 const pkg = JSON.parse(await read('package.json'));
 const MAJOR = parseVersion(pkg.version).major;
 /**
- * The commit the site is built from. Every page carries it in a build-id meta tag and on its
- * style.css and main.js addresses, and /version.json names it, so an open page sees that a newer
- * site was deployed (site/main.js) and its reload fetches the new files, not cached ones.
+ * What this build is: the commit the site is built from, and in the workflow also the run, since
+ * a release rebuilds the same commit with new downloads. Every page carries it in a build-id meta
+ * tag and on its style.css and main.js addresses, and /version.json names it, so an open page sees
+ * that a newer site was deployed (site/main.js) and its reload fetches the new files.
  */
-const BUILD = process.env.GITHUB_SHA || gitHead() || 'dev';
+const { GITHUB_SHA, GITHUB_RUN_ID, GITHUB_RUN_ATTEMPT } = process.env;
+const BUILD = GITHUB_SHA
+  ? [GITHUB_SHA, GITHUB_RUN_ID, GITHUB_RUN_ATTEMPT].filter(Boolean).join('.')
+  : gitHead() || 'dev';
 
 function gitHead() {
   try {
