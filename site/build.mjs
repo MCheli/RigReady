@@ -33,6 +33,7 @@
 // that does not exist, and any link to a page or file of the site that was not built.
 
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -67,6 +68,20 @@ const DOCS_SUFFIX = ' - RigReady docs';
 const read = (file) => readFile(path.join(ROOT, file), 'utf8');
 const pkg = JSON.parse(await read('package.json'));
 const MAJOR = parseVersion(pkg.version).major;
+/**
+ * The commit the site is built from. Every page carries it in a build-id meta tag and on its
+ * style.css and main.js addresses, and /version.json names it, so an open page sees that a newer
+ * site was deployed (site/main.js) and its reload fetches the new files, not cached ones.
+ */
+const BUILD = process.env.GITHUB_SHA || gitHead() || 'dev';
+
+function gitHead() {
+  try {
+    return execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
+  } catch {
+    return '';
+  }
+}
 
 /** Fills {{SLOTS}}. A slot the template names but the build does not fill is an error. */
 function fill(template, slots, name) {
@@ -209,6 +224,7 @@ function page({ path: urlPath, page: kind, title, description, main, head = '' }
       HEAD: head,
       MAIN: main,
       REPO_URL,
+      BUILD: esc(BUILD),
       YEAR: String(new Date().getUTCFullYear()),
     },
     'site/layout.html'
@@ -596,6 +612,8 @@ for (const page of moved) {
   await writeFile(path.join(dir, 'index.html'), redirectPage(page.to, page.title, DOMAIN));
 }
 await writeFile(path.join(OUT, 'CNAME'), `${DOMAIN}\n`);
+// Open pages fetch this to see whether a newer site was deployed (site/main.js).
+await writeFile(path.join(OUT, 'version.json'), `${JSON.stringify({ build: BUILD })}\n`);
 // Everyone may crawl; the search engines' and AI assistants' crawlers are named so it is explicit.
 const CRAWLERS = [
   'Googlebot',
