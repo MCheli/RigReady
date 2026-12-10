@@ -6,7 +6,7 @@ RigReady is a free Windows app for flight and racing sim rigs. It does the work 
 
 | | |
 |---|---|
-| **Set it up** *(once, and for each new aircraft or car)* | Bind your controls for DCS and iRacing, with a preview first and Undo after, helped by binding guides for DCS aircraft and iRacing car classes. It also sets up monitor layouts, DCS's MFD screens and Export.lua without SimAppPro, and iRacing's control profiles. |
+| **Set it up** *(once, and for each new aircraft or car)* | Bind your controls for DCS, iRacing and Nuclear Option, with a preview first and Undo after, helped by binding guides for DCS aircraft and iRacing car classes. It also sets up monitor layouts, DCS's MFD screens and Export.lua without SimAppPro, and iRacing's control profiles. |
 | **Learn it** *(before and during a session)* | Cheat sheets show what every control on your stick, throttle, wheel or button box does, on paper or as DCS kneeboard pages. The trainer names an action and you press its control. The overlay lists each button you press and what it does in that aircraft or car. |
 | **Launch** *(before each session)* | One check before the session covers the stick and throttle or wheel and pedals, helper apps, monitors and MFD screens, audio and game files. Make ready fixes what is off, in order, and starts the game. When a control acts up, the input tester, health check and USB map help find out why. |
 | **Put it away** *(after the session)* | After the session, Stand down closes the helper apps and puts your monitors back in the desk layout. It can run by itself when the game closes, after a countdown you can cancel. |
@@ -21,9 +21,9 @@ People with a flight or racing rig on a PC that is also used for other things. G
 
 ## Status
 
-Version 2.0.0, released 13 November 2026, is a rebuild from the ground up, and it is what this page describes. The installer is on the [download page](https://rigready.io/download/) and under [Releases](https://github.com/MCheli/RigReady/releases). It replaces version 1.1.0, the first RigReady, from February 2026: it does not read version 1's setups as they are, and 1.1.0 does not update itself to 2.0.
+The current release is 2.1.0, from 27 November 2026, and it is what this page describes; it added Nuclear Option to the games whose bindings RigReady reads and changes. Version 2.0.0, released 13 November 2026, was a rebuild from the ground up. The installer is on the [download page](https://rigready.io/download/) and under [Releases](https://github.com/MCheli/RigReady/releases). Version 2 replaces version 1.1.0, the first RigReady, from February 2026: it does not read version 1's setups as they are, and 1.1.0 does not update itself to 2.
 
-`docs/requirements/ledger.yaml` lists every requirement with its status and the evidence for it; `CHANGELOG.md` summarises what 2.0.0 contains and what is still open.
+`docs/requirements/ledger.yaml` lists every requirement with its status and the evidence for it; `CHANGELOG.md` says what each version contains and what is still open.
 
 ## What it does
 
@@ -183,3 +183,5 @@ Everything RigReady keeps is in `%USERPROFILE%\.rigready` (`~/.rigready`): setup
 ## License
 
 MIT. See [`LICENSE`](LICENSE).
+
+Built by [Mark Cheli](https://www.markcheli.com/projects#rigready).
