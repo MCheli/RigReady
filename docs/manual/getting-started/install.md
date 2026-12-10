@@ -30,13 +30,13 @@ If you used RigReady 1: version 2 is a rebuild and does not read its setups as t
 
 ## Run from source
 
-Until the first release, and whenever you want the development version: Windows 10 or 11 and Node.js 22.12 or newer.
+Until the first release, and whenever you want the development version: Windows 10 or 11, Node.js 22.12 or newer and pnpm 10 (`npm install --global pnpm@10` once; it then runs the version `package.json` names).
 
 ```
 git clone https://github.com/MCheli/rigready.git
 cd rigready
-npm ci
-npm run dev:scenario -- flying-all-good
+pnpm install
+pnpm run dev:scenario flying-all-good
 ```
 
-The last command runs the app on a recorded rig in a temporary folder; it changes nothing on your PC. To run it on your own rig, run `npm run setup:python` once (the small Python runtime the controller reader needs), then `npm run dev`. The repository's [README](../../../README.md) lists the commands, and the [contributing guide](../../../CONTRIBUTING.md) has the rest.
+The last command runs the app on a recorded rig in a temporary folder; it changes nothing on your PC. To run it on your own rig, run `pnpm run setup:python` once (the small Python runtime the controller reader needs), then `pnpm run dev`. The repository's [README](../../../README.md) lists the commands, and the [contributing guide](../../../CONTRIBUTING.md) has the rest.

@@ -106,19 +106,19 @@ Every window (the main one and panels opened with `openPanel`) is created with c
 
 | Layer | What it is |
 |---|---|
-| Gates | `npm run check` = typecheck (both projects), lint, format check, unit tests with coverage threshold, ledger validation. CI runs it on every push. |
+| Gates | `pnpm run check` = typecheck (both projects), lint, format check, unit tests with coverage threshold, ledger validation. CI runs it on every push. |
 | Unit | Vitest against `src/core` and feature `core/` using fake ports and real fixture files in a temp directory. No wholesale `fs` mocking. |
 | Audits | Unit tests that scan every feature without a hand-written list, so a new feature is covered the moment its folder exists: silent catches, writes without a preview, IPC input and path handling, success claimed for a change that did not happen (the sabotage audit), stub controls, user paths outside `KnownFolders`, shell command strings, anything hardcoded to the owner's rig, layer imports, self-registration, check-run performance, behaviour on damaged files (fuzz). `docs/CONTRIBUTING-FEATURES.md` section 15 lists each one. |
 | Fixtures | `fixtures/rigs/<name>/` holds a rig: devices, USB tree, displays, processes, services, audio, DirectInput controllers, registry keys, HidHide state, and a sanitized copy of game and tool config files. `mark-full` is recorded from the owner's machine; `generic-rig` is written by hand to be a PC with nothing of the owner's on it. |
 | Scenarios | `RIGREADY_SCENARIO=<file>` starts the app on fake providers from a fixture plus mutations ("pedals unplugged", "MFD 2 rotated", "TrackIR not running"), with scripted answers for HTTP, shell commands and file pickers. With `RIGREADY_SCENARIO_LOOPBACK=1` as well, requests to this PC (a fake AI server a test started on 127.0.0.1) go to the network and everything else stays scripted. The recorded files are copied into a fake user folder that also holds Program Files and the Steam library. |
 | E2E | Playwright launches the built app per scenario with `USERPROFILE`, `APPDATA`, `LOCALAPPDATA` and `RIGREADY_HOME` pointed at a temp directory, drives a user flow, asserts, and saves screenshots to `artifacts/screens/<flow>/`. Tests never use `if (visible)` guards or fixed sleeps. Whole-app specs: accessibility (axe), keyboard-only use, a crawl of every route, every page on a generic PC, and a page-by-page tour on four rigs. |
-| Rig smoke | `npm run rig:smoke` runs read-only checks against the real hardware on the owner's PC. `rig:smoke:apply` also changes and restores monitors and audio defaults. |
-| Packaged smoke | `npm run smoke:packaged` builds the unpacked app and runs a scenario, real enumeration, live input, the updater against a local feed and start with Windows against it. |
-| Installer smoke | `npm run smoke:installer` builds a test variant of the installer ("RigReady Test", separate app id and data folder), installs it without elevation, starts it, updates it on quit and uninstalls it. |
+| Rig smoke | `pnpm run rig:smoke` runs read-only checks against the real hardware on the owner's PC. `rig:smoke:apply` also changes and restores monitors and audio defaults. |
+| Packaged smoke | `pnpm run smoke:packaged` builds the unpacked app and runs a scenario, real enumeration, live input, the updater against a local feed and start with Windows against it. |
+| Installer smoke | `pnpm run smoke:installer` builds a test variant of the installer ("RigReady Test", separate app id and data folder), installs it without elevation, starts it, updates it on quit and uninstalls it. |
 
 ## Requirements ledger
 
-`docs/requirements/ledger.yaml`: one entry per requirement with `id`, `title`, `job` (fly / configure / troubleshoot / platform), `done_means` (observable acceptance criteria), `status` (`todo` / `in_progress` / `done`), and `evidence` (test ids and screenshot paths). `npm run ledger:check` fails if a `done` entry has no evidence or no test among it, or if any entry names evidence that does not exist: a file that is not there, or a test title (unit or e2e) that is not in its file. The ledger is updated in the same commit as the work.
+`docs/requirements/ledger.yaml`: one entry per requirement with `id`, `title`, `job` (fly / configure / troubleshoot / platform), `done_means` (observable acceptance criteria), `status` (`todo` / `in_progress` / `done`), and `evidence` (test ids and screenshot paths). `pnpm run ledger:check` fails if a `done` entry has no evidence or no test among it, or if any entry names evidence that does not exist: a file that is not there, or a test title (unit or e2e) that is not in its file. The ledger is updated in the same commit as the work.
 
 ## Safety
 
@@ -140,4 +140,4 @@ Every window (the main one and panels opened with `openPanel`) is created with c
 - Errors: core returns `Result<T, RigError>` for expected failures; throws only for bugs.
 - No dead code and no stubs: anything not reachable from a mounted route or a registered handler is deleted, not parked; no control without a working handler (`tests/unit/noStubs.test.ts`).
 - Status is never colour alone: the status classes bring an icon and words (`tests/unit/statusNotColourOnly.test.ts`).
-- Commits are small and each leaves `npm run check` green.
+- Commits are small and each leaves `pnpm run check` green.

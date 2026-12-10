@@ -1,5 +1,5 @@
 /**
- * Packaged smoke test (npm run smoke:packaged). Runs against release/win-unpacked,
+ * Packaged smoke test (pnpm run smoke:packaged). Runs against release/win-unpacked,
  * the output of `electron-builder --dir`, to catch what only breaks once packaged:
  * native modules inside app.asar, and a missing Python sidecar.
  */
@@ -19,7 +19,7 @@ const onCi = process.env['CI'] !== undefined && process.env['CI'] !== '';
 test.use({ executablePath: exe });
 
 test('the package contains the native module outside the asar and the Python sidecar', async () => {
-  expect(existsSync(exe), `${exe} - run "npm run pack" first`).toBe(true);
+  expect(existsSync(exe), `${exe} - run "pnpm run pack" first`).toBe(true);
   expect(existsSync(path.join(resources, 'app.asar'))).toBe(true);
   const unpacked = path.join(resources, 'app.asar.unpacked', 'node_modules');
   expect(

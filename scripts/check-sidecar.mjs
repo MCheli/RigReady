@@ -10,7 +10,7 @@ const script = path.join(root, 'python', 'input_server.py');
 
 const fail = (message) => {
   console.error(`sidecar check failed: ${message}`);
-  console.error('Run "npm run setup:python" and try again.');
+  console.error('Run "pnpm run setup:python" and try again.');
   process.exit(1);
 };
 

@@ -30,7 +30,7 @@ export interface PadHelperLocation {
 /**
  * Packaged: <resources>/python/python.exe, <resources>/sidecar/pad_server.py and
  * <resources>/vigem/ViGEmClient.dll. Development: resources/python, python/ and
- * resources/vigem (created by `npm run setup:python`).
+ * resources/vigem (created by `pnpm run setup:python`).
  */
 export function locatePadHelper(options: {
   resourcesPath?: string;
@@ -55,7 +55,7 @@ export function locatePadHelper(options: {
   return err(
     'pad.helper',
     'The virtual controller helper is not installed.',
-    `Looked for: ${candidates.map((c) => `${c.python} + ${c.script} + ${c.client}`).join('; ')}. In development run "npm run setup:python".`
+    `Looked for: ${candidates.map((c) => `${c.python} + ${c.script} + ${c.client}`).join('; ')}. In development run "pnpm run setup:python".`
   );
 }
 

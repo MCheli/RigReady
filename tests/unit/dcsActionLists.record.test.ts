@@ -14,7 +14,7 @@ import { ACTION_LISTS_DIR, actionListFile } from '../dcsActionLists';
  *
  * Runs only when asked:
  *   set RIGREADY_RECORD_DCS_ACTIONS=C:\Program Files (x86)\Steam\steamapps\common\DCSWorld
- *   npx vitest run tests/unit/dcsActionLists.record.test.ts
+ *   pnpm exec vitest run tests/unit/dcsActionLists.record.test.ts
  */
 const install = process.env['RIGREADY_RECORD_DCS_ACTIONS'];
 

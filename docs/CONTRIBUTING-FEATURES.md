@@ -27,36 +27,36 @@ A feature is best built in its own git worktree. A fresh one works like this:
 ```
 git worktree add ../rigready-<feature> -b feature/<feature>
 cd ../rigready-<feature>
-npm ci
-npm run check        # typecheck, lint, format, unit tests with coverage, ledger
-npm run test:e2e     # builds, then runs every scenario flow (downloads Electron on first use)
+pnpm install
+pnpm run check        # typecheck, lint, format, unit tests with coverage, ledger
+pnpm run test:e2e     # builds, then runs every scenario flow (downloads Electron on first use)
 ```
 
-Nothing else is needed for unit and e2e work: both run on fake providers. `npm run setup:python` (the DirectInput sidecar's runtime) is needed only for `npm run dev`, `rig:smoke`, `pack`, `smoke:packaged`, `smoke:installer` and `dist`. Worktrees do not interfere with each other: every test run uses its own temp folders, and e2e launches are isolated per instance. Do not run `rig:smoke:apply` from a feature worktree unless your feature is displays or audio; it changes the real monitors and default audio device (and restores them).
+Nothing else is needed for unit and e2e work: both run on fake providers. `pnpm run setup:python` (the DirectInput sidecar's runtime) is needed only for `pnpm run dev`, `rig:smoke`, `pack`, `smoke:packaged`, `smoke:installer` and `dist`. Worktrees do not interfere with each other: every test run uses its own temp folders, and e2e launches are isolated per instance. Do not run `rig:smoke:apply` from a feature worktree unless your feature is displays or audio; it changes the real monitors and default audio device (and restores them).
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `npm run check` | Typecheck (node and web projects), lint, format check, unit tests with coverage threshold, ledger check. Every commit is checked by it, here or by GitHub's run on its pull request. Nothing merges into main without a green run. |
-| `npm run typecheck` / `npm run lint` / `npm run format` | The single gates; `format` fixes formatting, `lint:fix` fixes what ESLint can. |
-| `npm test` / `npm run test:watch` | Unit tests. `npx vitest run tests/unit/<file>.test.ts` runs one file. |
-| `npm run test:coverage:shard -- --shard=1/4` / `npm run test:coverage:merge` | How CI runs the unit tests of `npm run check`: a quarter of the test files on each of four runners, then the coverage limits on the four reports together (`.github/workflows/ci.yml`). Not needed on a desk PC: one shard alone is not held to the limits. |
-| `npm run test:e2e` | Build, then run every scenario flow. Screenshots land in `artifacts/screens/<flow>/`. |
-| `npm run test:e2e:changed` | Build, then run the scenario files that what you changed since `origin/main` can reach, after printing which and why (section 13). `-- --list` prints and runs nothing; `-- --base=<branch>` compares with another branch; `-- --no-build` skips the build; anything else goes to Playwright, for example `-- --workers=1`. |
-| `npx playwright test tests/e2e/<file>.e2e.ts` | One e2e file (run `npm run build` first). |
-| `npm run dev:scenario -- <scenario>` | The app in dev mode on a scenario (fake providers, temp data folder). Without a name it lists the scenarios. |
-| `npm run ledger:check` | Validate `docs/requirements/ledger.yaml`. |
-| `npm run icons` | Render every icon file (`assets/icon.ico`, `assets/icon.png`, the tray PNGs, the installer sidebar, the website favicon) from the brand masters in `assets/brand/`. Run it after changing a master, and commit the results. |
-| `npm run rig:smoke` | Read-only checks against the real hardware. Not for CI. |
-| `npm run rig:smoke:apply` | Also changes and restores the real monitor layout and default audio devices. Owner's PC only. |
-| `npm run pack` | Build the unpacked app into `release/win-unpacked` (never publishes). |
-| `npm run smoke:packaged` | `pack`, then against the unpacked app: enumeration, a scenario, live input, the input reader failing, the updater on a local feed, start with Windows, startup time, one click (`--launch`, a second start, a real desktop shortcut, the Jump List, a hotkey), and the window's menu and keys. |
-| `npm run smoke:installer` | Builds a test variant of the installer ("RigReady Test": its own app id, install folder and data folder), installs it without elevation, starts it, updates it on quit, uninstalls it, and checks that a real RigReady install on the PC is untouched. |
-| `npm run dist` | Build the installer into `release/` (never publishes). `docs/RELEASING.md` has the release steps. |
-| `npm run rig:record -- <name> [--only=files,registry,...]` | Record this PC into `fixtures/rigs/<name>/` (coordinator only). |
+| `pnpm run check` | Typecheck (node and web projects), lint, format check, unit tests with coverage threshold, ledger check. Every commit is checked by it, here or by GitHub's run on its pull request. Nothing merges into main without a green run. |
+| `pnpm run typecheck` / `pnpm run lint` / `pnpm run format` | The single gates; `format` fixes formatting, `lint:fix` fixes what ESLint can. |
+| `pnpm test` / `pnpm run test:watch` | Unit tests. `pnpm exec vitest run tests/unit/<file>.test.ts` runs one file. |
+| `pnpm run test:coverage:shard --shard=1/4` / `pnpm run test:coverage:merge` | How CI runs the unit tests of `pnpm run check`: a quarter of the test files on each of four runners, then the coverage limits on the four reports together (`.github/workflows/ci.yml`). Not needed on a desk PC: one shard alone is not held to the limits. |
+| `pnpm run test:e2e` | Build, then run every scenario flow. Screenshots land in `artifacts/screens/<flow>/`. |
+| `pnpm run test:e2e:changed` | Build, then run the scenario files that what you changed since `origin/main` can reach, after printing which and why (section 13). `--list` prints and runs nothing; `--base=<branch>` compares with another branch; `--no-build` skips the build; anything else goes to Playwright, for example `--workers=1`. |
+| `pnpm exec playwright test tests/e2e/<file>.e2e.ts` | One e2e file (run `pnpm run build` first). |
+| `pnpm run dev:scenario <scenario>` | The app in dev mode on a scenario (fake providers, temp data folder). Without a name it lists the scenarios. |
+| `pnpm run ledger:check` | Validate `docs/requirements/ledger.yaml`. |
+| `pnpm run icons` | Render every icon file (`assets/icon.ico`, `assets/icon.png`, the tray PNGs, the installer sidebar, the website favicon) from the brand masters in `assets/brand/`. Run it after changing a master, and commit the results. |
+| `pnpm run rig:smoke` | Read-only checks against the real hardware. Not for CI. |
+| `pnpm run rig:smoke:apply` | Also changes and restores the real monitor layout and default audio devices. Owner's PC only. |
+| `pnpm run pack` | Build the unpacked app into `release/win-unpacked` (never publishes). |
+| `pnpm run smoke:packaged` | `pack`, then against the unpacked app: enumeration, a scenario, live input, the input reader failing, the updater on a local feed, start with Windows, startup time, one click (`--launch`, a second start, a real desktop shortcut, the Jump List, a hotkey), and the window's menu and keys. |
+| `pnpm run smoke:installer` | Builds a test variant of the installer ("RigReady Test": its own app id, install folder and data folder), installs it without elevation, starts it, updates it on quit, uninstalls it, and checks that a real RigReady install on the PC is untouched. |
+| `pnpm run dist` | Build the installer into `release/` (never publishes). `docs/RELEASING.md` has the release steps. |
+| `pnpm run rig:record <name> [--only=files,registry,...]` | Record this PC into `fixtures/rigs/<name>/` (coordinator only). |
 
-Never run `npm run dev` or the built app without a scenario for testing: that uses the real machine and the real `~/.rigready`.
+Never run `pnpm run dev` or the built app without a scenario for testing: that uses the real machine and the real `~/.rigready`.
 
 ## 1. The feature folder
 
@@ -572,7 +572,7 @@ A status that is not 2xx is never streamed (its whole body is the result), and a
 
 HidHide is queried the way the real one is: `ports.shell.run(<HidHideCLI.exe>, ['--cloak-state', '--inv-state', '--dev-list', '--app-list', '--cancel'])` answers `--cloak-on|off`, `--inv-on|off`, `--dev-hide "<HID path>"` and `--app-reg "<exe>"` lines; `--dev-gaming` answers the recorded JSON. Always end read-only queries with `--cancel` (the real CLI saves on exit otherwise). The `--dev-hide` line format is inferred: nothing was hidden on the rig when it was recorded.
 
-Existing scenarios (`fixtures/scenarios/`, 65 files; `npm run dev:scenario` without a name lists them):
+Existing scenarios (`fixtures/scenarios/`, 65 files; `pnpm run dev:scenario` without a name lists them):
 
 | Group | Scenarios |
 |---|---|
@@ -682,7 +682,7 @@ These specs find routes from the running app's router and navigation, so a new p
 | `a11y.e2e.ts` | axe-core on the Play screen in each state, on every Configure route (tabs included), and on scenarios with something wrong. | Name every control, keep text contrast (use the design tokens), never say status by colour alone. A new scenario that shows your feature's problem state belongs on its list of troubled scenarios. |
 | `keyboard.e2e.ts` | Operates the Play screen from Not ready through Make ready to Launch with the keyboard only. | Keep focus order and focus visibility when you add to the Play screen. |
 
-Other real-machine suites, not part of `npm run check`: `tests/rig/*.rig.test.ts` (`npm run rig:smoke`: reads, check timings, no-admin; `rig:smoke:apply` adds monitor and audio changes that are restored), `tests/packaged/*.e2e.ts` (`npm run smoke:packaged`), `tests/installer/installer.e2e.ts` (`npm run smoke:installer`). Run them when your change touches `src/platform`, packaging, the sidecar, the updater or the installer.
+Other real-machine suites, not part of `pnpm run check`: `tests/rig/*.rig.test.ts` (`pnpm run rig:smoke`: reads, check timings, no-admin; `rig:smoke:apply` adds monitor and audio changes that are restored), `tests/packaged/*.e2e.ts` (`pnpm run smoke:packaged`), `tests/installer/installer.e2e.ts` (`pnpm run smoke:installer`). Run them when your change touches `src/platform`, packaging, the sidecar, the updater or the installer.
 
 ## 12. Ledger evidence
 
@@ -696,18 +696,18 @@ In `docs/requirements/ledger.yaml`, set `status: done` only with evidence, in th
       - "artifacts/screens/audio-wrong-default/02-fixed.png"
 ```
 
-A test is `<file>#<test title>`, a unit test or an e2e test; the file must exist and contain that title (quote the line: titles often contain `:`). A screenshot or other file is a path from the repository root and must exist (commit `artifacts/screens/<flow>/`). `done` needs at least one test. Evidence on an entry that is not done yet is checked the same way. `npm run ledger:check` (part of `npm run check`) enforces this. Where an entry says `mark-flight`, use `mark-full` with mutations (`flying-fresh` and the scenarios that extend it); `mark-racing` is the scenario `mark-racing` (or `mark-racing-tv` when the entry needs the TV or SimHub); `generic-rig` is `fixtures/rigs/generic-rig` through the `generic-*` scenarios (section 9). Edit only your own entries, and only their `status` and `evidence` lines, so parallel branches merge cleanly.
+A test is `<file>#<test title>`, a unit test or an e2e test; the file must exist and contain that title (quote the line: titles often contain `:`). A screenshot or other file is a path from the repository root and must exist (commit `artifacts/screens/<flow>/`). `done` needs at least one test. Evidence on an entry that is not done yet is checked the same way. `pnpm run ledger:check` (part of `pnpm run check`) enforces this. Where an entry says `mark-flight`, use `mark-full` with mutations (`flying-fresh` and the scenarios that extend it); `mark-racing` is the scenario `mark-racing` (or `mark-racing-tv` when the entry needs the TV or SimHub); `generic-rig` is `fixtures/rigs/generic-rig` through the `generic-*` scenarios (section 9). Edit only your own entries, and only their `status` and `evidence` lines, so parallel branches merge cleanly.
 
 ## 13. Before you commit
 
-1. `npm run check` passes. It includes every audit of section 15; the sabotage audit alone takes 60 to 80 seconds.
-2. `npm run test:e2e` passes and you have looked at your screenshots, the tour's pictures of your page on all four rigs included. When you cannot wait for all of it, `npm run test:e2e:changed` is the least to run before a push (below).
+1. `pnpm run check` passes. It includes every audit of section 15; the sabotage audit alone takes 60 to 80 seconds.
+2. `pnpm run test:e2e` passes and you have looked at your screenshots, the tour's pictures of your page on all four rigs included. When you cannot wait for all of it, `pnpm run test:e2e:changed` is the least to run before a push (below).
 3. A new page is on the `PAGES` list of `tests/e2e/generic-rig.e2e.ts` (section 10).
 4. `git add` your own paths only (your feature folder, your scenario and e2e files, your screenshot folders, the ledger). Never `git add -A`. Other flows' screenshots change on every e2e run (they show temp paths and times); do not commit them: `git checkout -- artifacts/screens/<their-flow>`.
 
 ### The scenario tests your change can reach
 
-`npm run check` runs no scenario test. Running only your own feature's scenario files is not enough either: from 6 to 12 November 2026, 11 of the 21 red CI runs were a real defect that only a scenario test could see, and at least 7 of those were in a scenario the branch had not run: one that crosses features, or one of another feature, broken by a change to code they share. Each was first seen a quarter of an hour after the push. `npm run test:e2e:changed` is for that. It compares your files with `origin/main` (committed or not, new files too), says which scenario files it runs and why, builds, and runs them:
+`pnpm run check` runs no scenario test. Running only your own feature's scenario files is not enough either: from 6 to 12 November 2026, 11 of the 21 red CI runs were a real defect that only a scenario test could see, and at least 7 of those were in a scenario the branch had not run: one that crosses features, or one of another feature, broken by a change to code they share. Each was first seen a quarter of an hour after the push. `pnpm run test:e2e:changed` is for that. It compares your files with `origin/main` (committed or not, new files too), says which scenario files it runs and why, builds, and runs them:
 
 | What changed | What runs |
 |---|---|
@@ -720,10 +720,10 @@ A test is `<file>#<test title>`, a unit test or an e2e test; the file must exist
 The rules are in `scripts/lib/scenarioPick.ts`, with their tests beside them. Three things it does not do:
 
 - It is the first look, not the whole answer. A feature can still break a scenario named after another feature; CI runs all of them on every pull request.
-- It does not run the packaged smoke. After a change to packaging, the sidecar or the updater, run `npm run smoke:packaged`.
-- It does not test a clean install. After a change to `package.json`, run `npm ci` once before you push.
+- It does not run the packaged smoke. After a change to packaging, the sidecar or the updater, run `pnpm run smoke:packaged`.
+- It does not test a clean install. After a change to `package.json`, run `pnpm install --frozen-lockfile` once before you push (what CI runs: it fails when `pnpm-lock.yaml` does not match).
 
-On a PC where other test runs are going, add `-- --workers=1`: two apps at once take each other's focus.
+On a PC where other test runs are going, add `--workers=1`: two apps at once take each other's focus.
 
 ## 14. The features and what each owns
 
@@ -774,11 +774,11 @@ Known limits, so you do not look for what is not there:
 - iRacing 2026 Season 3 and later keep bindings in control profiles (`Documents\iRacing\profiles\controls\<name>\controls.cfg`, chosen by `app.ini` `[ControlProfiles]`) and no longer read `Documents\iRacing\controls.cfg`. `iracing-bindings` reads and writes the profile with its own lookup; everything else (the `racing` feature's iRacing page, id repair, binding reader for cheat sheets, backups and saved sets, the iRacing game module) uses `src/core/iracingControls.ts`, and `tests/unit/iracingControlProfiles.test.ts` holds the two together.
 - Which of the two portrait orientations (90 or 270) is upright on a monitor mounted on its side cannot be read from Windows. Monitors > Identify shows an arrow and asks "Which way is up?"; the answer is stored in the saved layouts.
 - The Fanatec base keeps its tuning presets in its own memory; no file on the PC holds them, so RigReady cannot back them up.
-- Real-hardware tests: `tests/rig/*.rig.test.ts` (`npm run rig:smoke` reads only; `npm run rig:smoke:apply` also changes and restores monitors and audio defaults: `displayApply`, `displayIdentity`, `audioApply`). The packaged smoke (`tests/packaged`) additionally writes and removes the real "start with Windows" entry and runs a real batch file, hidden and not; and in a profile of its own under a temp folder it makes, starts and removes a real desktop shortcut, has Windows write a Jump List, and registers and gives back a hotkey (`tests/packaged/oneClick.e2e.ts`).
+- Real-hardware tests: `tests/rig/*.rig.test.ts` (`pnpm run rig:smoke` reads only; `pnpm run rig:smoke:apply` also changes and restores monitors and audio defaults: `displayApply`, `displayIdentity`, `audioApply`). The packaged smoke (`tests/packaged`) additionally writes and removes the real "start with Windows" entry and runs a real batch file, hidden and not; and in a profile of its own under a temp folder it makes, starts and removes a real desktop shortcut, has Windows write a Jump List, and registers and gives back a hotkey (`tests/packaged/oneClick.e2e.ts`).
 
 ## 15. The audits your feature must pass
 
-These are unit tests in `tests/unit/` (part of `npm run check`) and ESLint rules. Almost none of them has a list of features to edit: they find feature folders, contracts, channels, check types and scenarios by themselves, so a new feature is audited the moment its folder exists. Where an audit has a list of exceptions, every entry needs a written reason and the test checks that the entry is still true. Adding an entry is a shared change (see the ground rules); the first answer to a failing audit is to fix the code.
+These are unit tests in `tests/unit/` (part of `pnpm run check`) and ESLint rules. Almost none of them has a list of features to edit: they find feature folders, contracts, channels, check types and scenarios by themselves, so a new feature is audited the moment its folder exists. Where an audit has a list of exceptions, every entry needs a written reason and the test checks that the entry is still true. Adding an entry is a shared change (see the ground rules); the first answer to a failing audit is to fix the code.
 
 **Silent catches (`swallowedErrors.test.ts`).** Every `catch` in `src/` that throws the error away (no binding, a binding the block never uses, or `.catch(() => ...)` with no argument) must either turn it into an error of its own (`return err(...)`, `throw`, set a message) or say why nothing needs reporting, in a comment inside the block (for a one-line `.catch`, on that line or the line before). To satisfy it: use the error, or write the sentence, e.g. `// No feed file yet: the test has not offered a version.`
 

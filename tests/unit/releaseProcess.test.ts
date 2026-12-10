@@ -49,7 +49,7 @@ describe('continuous integration', () => {
     for (const [name, job] of Object.entries(ci.jobs)) {
       // Everything that runs the code runs on Windows: the app, its native bindings and half
       // of its tests are Windows-only. (A job that only sums other jobs up runs anywhere.)
-      if (runs(job.steps).some((command) => /\bnpm\b/.test(command))) {
+      if (runs(job.steps).some((command) => /\bpnpm\b/.test(command))) {
         expect(job['runs-on'], name).toBe('windows-latest');
       }
       expect(job['continue-on-error'], name).toBeUndefined();
@@ -57,19 +57,19 @@ describe('continuous integration', () => {
       commands.set(name, runs(job.steps));
     }
     const all = [...commands.values()].flat();
-    // `npm run check` runs as its parts, the unit tests on several runners (gates.test.ts
+    // `pnpm run check` runs as its parts, the unit tests on several runners (gates.test.ts
     // holds CI to every part of the command, and to the coverage limits).
     for (const part of ['typecheck', 'lint', 'format:check', 'ledger:check']) {
-      expect(all, part).toContain(`npm run ${part}`);
+      expect(all, part).toContain(`pnpm run ${part}`);
     }
-    expect(all.some((command) => command.startsWith('npm run test:coverage:shard '))).toBe(true);
-    expect(all).toContain('npm run test:coverage:merge');
-    expect(all).toContain('npm run test:e2e');
+    expect(all.some((command) => command.startsWith('pnpm run test:coverage:shard '))).toBe(true);
+    expect(all).toContain('pnpm run test:coverage:merge');
+    expect(all).toContain('pnpm run test:e2e');
     // The packaged smoke needs the sidecar's runtime first, and is a job of its own: when it fails, CI fails.
     const packaged = commands.get('packaged')!;
-    expect(packaged.indexOf('npm run setup:python')).toBeGreaterThanOrEqual(0);
-    expect(packaged.indexOf('npm run smoke:packaged')).toBeGreaterThan(
-      packaged.indexOf('npm run setup:python')
+    expect(packaged.indexOf('pnpm run setup:python')).toBeGreaterThanOrEqual(0);
+    expect(packaged.indexOf('pnpm run smoke:packaged')).toBeGreaterThan(
+      packaged.indexOf('pnpm run setup:python')
     );
     // Nothing waits for the check: the jobs take the time of the longest, not the sum (the
     // check job, then the end-to-end suite after it, was 25 to 33 minutes). Only the check's
@@ -85,7 +85,7 @@ describe('continuous integration', () => {
   it('the scenario suite runs as shards on separate runners, and one check named "Scenario end-to-end" sums them up for the ruleset', async () => {
     const ci = await workflow('ci.yml');
     const [shardId, shards] = Object.entries(ci.jobs).find(([, job]) =>
-      runs(job.steps).includes('npm run test:e2e')
+      runs(job.steps).includes('pnpm run test:e2e')
     )!;
     // Shards: 238 flows on one runner took 16 to 18 minutes. As three jobs they took seven to
     // ten each, which made them the longest thing in a run once the unit tests were on several
@@ -93,7 +93,7 @@ describe('continuous integration', () => {
     // the command is unchanged.
     const total = shards.strategy?.matrix?.['shard']?.length ?? 0;
     expect(total).toBeGreaterThanOrEqual(2);
-    const run = shards.steps!.find((step) => step.run === 'npm run test:e2e')!;
+    const run = shards.steps!.find((step) => step.run === 'pnpm run test:e2e')!;
     expect(run.env?.['E2E_SHARD']).toBe(`\${{ matrix.shard }}/${total}`);
     expect(shards.name).toContain('${{ matrix.shard }}');
     // The branch ruleset requires a check with exactly this name; it must report whatever
@@ -109,13 +109,13 @@ describe('continuous integration', () => {
     expect(check).toMatch(/= success/);
   });
 
-  it('`npm run check` is what the ledger says it is, and the packaged smoke builds what it tests', async () => {
+  it('`pnpm run check` is what the ledger says it is, and the packaged smoke builds what it tests', async () => {
     const pkg = JSON.parse(await read('package.json')) as { scripts: Record<string, string> };
     for (const part of ['typecheck', 'lint', 'format:check', 'test:coverage', 'ledger:check']) {
-      expect(pkg.scripts['check']).toContain(`npm run ${part}`);
+      expect(pkg.scripts['check']).toContain(`pnpm run ${part}`);
     }
-    expect(pkg.scripts['smoke:packaged']).toMatch(/^npm run pack && playwright test/);
-    expect(pkg.scripts['test:e2e']).toMatch(/^npm run build && playwright test/);
+    expect(pkg.scripts['smoke:packaged']).toMatch(/^pnpm run pack && playwright test/);
+    expect(pkg.scripts['test:e2e']).toMatch(/^pnpm run build && playwright test/);
     // The installer smoke runs real installers: it is never part of the everyday check.
     expect(pkg.scripts['check']).not.toContain('installer');
     expect(pkg.scripts['smoke:installer']).toContain('scripts/build-test-installer.mjs');
@@ -134,7 +134,7 @@ describe('releasing', () => {
     }
     // The two scripts that run electron-builder themselves pass it as an argument.
     expect(pkg.scripts['dist']).toBe(
-      'npm run build && node scripts/check-sidecar.mjs && tsx scripts/dist.ts'
+      'pnpm run build && node scripts/check-sidecar.mjs && tsx scripts/dist.ts'
     );
     for (const file of ['dist.ts', 'build-test-installer.mjs']) {
       expect(await read('scripts', file), file).toContain("'--publish', 'never'");
@@ -159,8 +159,10 @@ describe('releasing', () => {
     expect(needs(build)).toContain(tests[0]);
     const steps = build.steps!;
     const commands = runs(steps);
-    expect(commands.indexOf('npm run setup:python')).toBeGreaterThanOrEqual(0);
-    expect(commands.indexOf('npm run setup:python')).toBeLessThan(commands.indexOf('npm run dist'));
+    expect(commands.indexOf('pnpm run setup:python')).toBeGreaterThanOrEqual(0);
+    expect(commands.indexOf('pnpm run setup:python')).toBeLessThan(
+      commands.indexOf('pnpm run dist')
+    );
     const upload = steps.find((step) => step.uses?.startsWith('softprops/action-gh-release'))!;
     expect(upload.with?.['draft']).toBe(true);
     // The installer, its block map and the update feed file: without latest.yml the updater
@@ -193,7 +195,7 @@ describe('releasing', () => {
     expect(first.some((command) => command.includes('does not match package.json version'))).toBe(
       true
     );
-    expect(first.some((command) => /\bnpm\b/.test(command))).toBe(false);
+    expect(first.some((command) => /\bp?npm\b/.test(command))).toBe(false);
   });
 
   it('the release checklist records a smoke run on Windows 10 22H2 and Windows 11, and names every automated check', async () => {
@@ -204,11 +206,11 @@ describe('releasing', () => {
       'Windows 10 22H2 (a second PC or a virtual machine; a standard user account'
     );
     for (const command of [
-      'npm run check',
-      'npm run test:e2e',
-      'npm run rig:smoke',
-      'npm run smoke:packaged',
-      'npm run smoke:installer',
+      'pnpm run check',
+      'pnpm run test:e2e',
+      'pnpm run rig:smoke',
+      'pnpm run smoke:packaged',
+      'pnpm run smoke:installer',
     ]) {
       expect(doc, command).toContain(command);
     }
@@ -248,7 +250,7 @@ describe('code signing (PLAT-017)', () => {
     const release = await workflow('release.yml');
     const steps = release.jobs['release']!.steps!;
     const build = steps.find((step) => step.name === 'Build installer')!;
-    expect(build.run).toBe('npm run dist');
+    expect(build.run).toBe('pnpm run dist');
     const expectedEnv: Record<string, string> = {};
     for (const name of Object.values(SIGNING_VARIABLES)) expectedEnv[name] = `\${{ vars.${name} }}`;
     for (const name of SIGNING_SECRETS) expectedEnv[name] = `\${{ secrets.${name} }}`;
@@ -269,7 +271,7 @@ describe('code signing (PLAT-017)', () => {
     expect(updateCheck.shell).toBe('pwsh');
     expect(updateCheck.env).toBeUndefined();
     expect(updateCheck.run).toContain(
-      'npx tsx scripts/verify-update-signature.ts --installer "release/RigReady-Setup-$version.exe" --feed release/win-unpacked/resources/app-update.yml'
+      'pnpm exec tsx scripts/verify-update-signature.ts --installer "release/RigReady-Setup-$version.exe" --feed release/win-unpacked/resources/app-update.yml'
     );
     // Then verified by installing, only when a publisher is configured, and before the upload.
     const verify = steps.find((step) => step.name === 'Verify the signatures')!;
@@ -293,16 +295,17 @@ describe('code signing (PLAT-017)', () => {
       "'Uninstall RigReady.exe'",
       "'resources\\app-update.yml'",
       "$checkScript = Join-Path $PSScriptRoot 'verify-update-signature.ts'",
-      '& npx tsx $checkScript --installer $installerPath --feed $feedFile',
+      '& pnpm exec tsx $checkScript --installer $installerPath --feed $feedFile',
       '-ArgumentList @(\'/S\', "/D=$installDir")',
       "-ArgumentList '/S'",
     ]) {
       expect(script, needed).toContain(needed);
     }
-    // npm's npx.ps1 evaluates its arguments again from the line's text in its own scope, where
+    // npm's npx.ps1 evaluated its arguments again from the line's text in its own scope, where
     // $PSScriptRoot is empty: an expression in an npx call's arguments broke the v2.0.0 release run.
-    for (const line of script.split(/\r?\n/).filter((l) => /^\s*&?\s*npx\b/.test(l))) {
-      expect(line, 'npx gets plain values, not expressions').not.toMatch(/\(|\$PSScriptRoot/);
+    // A package manager's PowerShell shim can do the same, so pnpm gets plain values too.
+    for (const line of script.split(/\r?\n/).filter((l) => /^\s*&?\s*(npx|pnpm)\b/.test(l))) {
+      expect(line, 'pnpm exec gets plain values, not expressions').not.toMatch(/\(|\$PSScriptRoot/);
     }
   });
 });

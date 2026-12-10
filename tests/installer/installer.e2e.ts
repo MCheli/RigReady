@@ -1,5 +1,5 @@
 /**
- * Installer smoke test (npm run smoke:installer).
+ * Installer smoke test (pnpm run smoke:installer).
  *
  * Installs the "RigReady Test" variant (same installer, another identity) per user and
  * without elevation, starts it, updates it through a feed on this PC, and removes it
@@ -171,7 +171,7 @@ async function serveFeed(
 test('the installer installs per user without elevation, the app starts and updates itself on quit, and the uninstaller cleans up and keeps or removes the data as asked', async () => {
   expect(
     existsSync(manifestFile),
-    'run "npm run smoke:installer" (it builds the test installers)'
+    'run "pnpm run smoke:installer" (it builds the test installers)'
   ).toBe(true);
   const manifest = JSON.parse(await fs.readFile(manifestFile, 'utf8')) as Manifest;
   const exeName = `${manifest.productName}.exe`;

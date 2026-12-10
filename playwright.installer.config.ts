@@ -1,9 +1,9 @@
 import { defineConfig } from '@playwright/test';
 
 /**
- * Installer smoke test (npm run smoke:installer): installs, updates and removes the
+ * Installer smoke test (pnpm run smoke:installer): installs, updates and removes the
  * "RigReady Test" variant built by scripts/build-test-installer.mjs. Not part of
- * `npm run check`; it runs real installers on this PC.
+ * `pnpm run check`; it runs real installers on this PC.
  */
 export default defineConfig({
   testDir: './tests/installer',

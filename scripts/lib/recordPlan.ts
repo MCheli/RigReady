@@ -1,5 +1,5 @@
 /**
- * What `npm run rig:record` copies from the machine besides the provider snapshots:
+ * What `pnpm run rig:record` copies from the machine besides the provider snapshots:
  * which files, and which registry keys. Kept as data so it can be reviewed in one place.
  *
  * Never listed here, on purpose: %APPDATA%\SimAppPro\config.json (account credentials),

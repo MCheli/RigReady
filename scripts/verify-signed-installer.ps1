@@ -202,14 +202,15 @@ try {
     # The publisher names of the install, read by electron-updater as the installed app reads
     # them, must accept the installer by the full DN (scripts/verify-update-signature.ts).
     Write-Step 'electron-updater checks the installer with resources\app-update.yml of the install'
-    # The paths go into variables first: npm's npx.ps1 rebuilds its arguments from this line's
-    # text and evaluates them again in its own scope, where $PSScriptRoot is empty, so an
-    # expression such as (Join-Path $PSScriptRoot ...) here fails to bind.
+    # The paths go into variables first: npm's npx.ps1 rebuilt its arguments from this line's
+    # text and evaluated them again in its own scope, where $PSScriptRoot is empty, so an
+    # expression such as (Join-Path $PSScriptRoot ...) here failed to bind. A package manager's
+    # PowerShell shim (pnpm's included) may do the same.
     $repoRoot = Split-Path $PSScriptRoot -Parent
     $checkScript = Join-Path $PSScriptRoot 'verify-update-signature.ts'
     Push-Location $repoRoot
     try {
-      & npx tsx $checkScript --installer $installerPath --feed $feedFile
+      & pnpm exec tsx $checkScript --installer $installerPath --feed $feedFile
       $checked = $LASTEXITCODE
     } finally {
       Pop-Location

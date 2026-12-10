@@ -16,7 +16,7 @@ claude
 
 Claude Code picks the matching guide from `.claude/skills/` and walks you through it one step at a time. It reads the code and the research, writes the change and its tests, and tells you exactly what to do on your rig. You press the controls, look inside the game, and decide. You can also start a guide by name: `/add-hardware`, `/add-game`, `/local-build` or `/open-pull-request`.
 
-You need Windows 10 or 11, [Git](https://git-scm.com/download/win), [Node.js](https://nodejs.org/) 22.12 or newer, a Claude Code subscription, and the hardware or game on your PC. A GitHub account is needed only to send your change in.
+You need Windows 10 or 11, [Git](https://git-scm.com/download/win), [Node.js](https://nodejs.org/) 22.12 or newer, pnpm 10 (`npm install --global pnpm@10`), a Claude Code subscription, and the hardware or game on your PC. A GitHub account is needed only to send your change in.
 
 ## Which guide
 
@@ -48,7 +48,7 @@ These come from the repository's own rules (`CLAUDE.md`, `CONTRIBUTING.md`). The
 1. **Research first.** What RigReady will rely on is written down before code: `docs/research/<topic>.md`, or a section in an existing note. Each claim carries a mark, as in `docs/research/iracing-bindings.md`: **[V]** checked on your device, in your files or in the game, **[W]** from a public source, with its link, **[I]** inferred from checked facts, **[?]** not known. Where code relies on an [I], a comment in the code and the pull request say so; nothing relies on a [?].
 2. **Your files are read-only.** Nobody edits your game or tool files by hand or with a script. For research and tests, copies go to a scratch folder. Fixtures in the repository are trimmed copies with made-up ids of the same shape (as in `fixtures/scenarios/cheat-sheets-known-devices.yaml`): never a serial number, a device instance path, a controller's instance GUID, your user name, your PC's name, a Steam id or a player name. A USB vendor and product id is fine. No key, token or password is ever printed, copied or stored. Files that hold credentials (listed in `src/core/credentials.ts`) are not opened at all.
 3. **Pictures.** Only drawings made for RigReady, or your own photos with your permission. Never a maker's product photos, line art, manual pages or screenshots of its software. A maker's manual may be read for facts, such as which number is which button, and is cited by its link; its pictures are not copied or traced. Everything you contribute is under the repository's licence, MIT (`LICENSE`). The drawings and device layouts RigReady ships are CC0-1.0 (`src/features/cheat-sheets/LAYOUT-FORMAT.md`), so a drawing you add is CC0-1.0 too.
-4. **Tests on the real code path.** A unit test next to the code, on the fake ports and real files in a temp folder. A scenario and a scenario test for anything on screen, with its screenshot committed under `artifacts/screens/<flow>/`. An entry in `docs/requirements/ledger.yaml` with its acceptance criteria and that evidence. `npm run check` passes.
+4. **Tests on the real code path.** A unit test next to the code, on the fake ports and real files in a temp folder. A scenario and a scenario test for anything on screen, with its screenshot committed under `artifacts/screens/<flow>/`. An entry in `docs/requirements/ledger.yaml` with its acceptance criteria and that evidence. `pnpm run check` passes.
 5. **Proof on your own rig.** Nothing is called supported until you have used it yourself, on your own hardware or in your own game: see the next section. The pull request says what was tried and what was not.
 6. **The pull request.** The template filled in completely, "Considered but not implemented" and "AI assistance" included, and every review comment answered: see [Sending it in](#sending-it-in).
 
@@ -67,7 +67,7 @@ Claude writes these steps into the research note under "Proof on a rig", so anyo
 
 ```
 On my rig: <device and USB id, or game and version>, Windows 11, this branch at <commit>,
-run with npm run dev and RIGREADY_HOME set to a folder of its own.
+run with pnpm run dev and RIGREADY_HOME set to a folder of its own.
 
 | Step | What I did | What I saw | Result |
 |---|---|---|---|

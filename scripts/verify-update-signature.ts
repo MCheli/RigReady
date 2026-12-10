@@ -3,7 +3,7 @@
  * electron-updater's own code (scripts/lib/updateSignature.ts), and fails unless it accepts
  * the installer by the full DN in the publisher names:
  *
- *   npx tsx scripts/verify-update-signature.ts --installer release/RigReady-Setup-<version>.exe
+ *   pnpm exec tsx scripts/verify-update-signature.ts --installer release/RigReady-Setup-<version>.exe
  *     --feed release/win-unpacked/resources/app-update.yml
  *
  * `--feed` is the feed file that holds the publisher names: the one the build put into the

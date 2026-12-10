@@ -80,7 +80,7 @@ The owner answers each prompt in chat with "done" or one word. About 30 minutes 
 6. **AI assistant (owner, one click).** Claude turns the MCP server on, pairs, and calls it directly over HTTP: a read needs no question; Make ready raises one in RigReady's window, which the owner allows. Claude checks the Safety page names the assistant, forgets the pairing, turns the server off. The buttons that connect an installed assistant show only in the real profile.
 7. **Wrap-up (Claude).** Diagnostics export; compare the data folder with `data-before`; write `Desktop\rigready-test\results.md`; turn every failure into a fix PR; record verified requirements in the ledger with the screenshots as evidence; `stop` the driver.
 
-Uninstall and reinstall are covered by `npm run smoke:installer` in CI and are not repeated on the rig.
+Uninstall and reinstall are covered by `pnpm run smoke:installer` in CI and are not repeated on the rig.
 
 ## Rules
 

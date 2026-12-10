@@ -1,6 +1,6 @@
 /**
  * Changes the real default audio devices, then puts them back. Only runs with
- * RIGREADY_RIG_APPLY=1 (npm run rig:smoke:apply). The defaults are captured first and
+ * RIGREADY_RIG_APPLY=1 (pnpm run rig:smoke:apply). The defaults are captured first and
  * restored in a finally block; the test fails loudly if they do not end as they began.
  */
 import { describe, expect, it } from 'vitest';
@@ -102,5 +102,5 @@ describe.runIf(enabled)('real audio default device (capture and restore)', () =>
 });
 
 describe.runIf(!enabled)('real audio default device', () => {
-  it.skip('skipped: set RIGREADY_RIG_APPLY=1 (npm run rig:smoke:apply) to change and restore the real default devices', () => {});
+  it.skip('skipped: set RIGREADY_RIG_APPLY=1 (pnpm run rig:smoke:apply) to change and restore the real default devices', () => {});
 });

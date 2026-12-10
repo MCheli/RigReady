@@ -1,6 +1,6 @@
 /**
  * Real monitor changes beyond the basic apply test, each restored afterwards. Only with
- * RIGREADY_RIG_APPLY=1 (npm run rig:smoke:apply). Every test captures the layout first
+ * RIGREADY_RIG_APPLY=1 (pnpm run rig:smoke:apply). Every test captures the layout first
  * and puts it back in a finally block, and fails loudly if the machine does not end
  * exactly as it began.
  */
@@ -293,5 +293,5 @@ describe.runIf(enabled)('real display changes (capture and restore)', () => {
 });
 
 describe.runIf(!enabled)('real display changes', () => {
-  it.skip('skipped: set RIGREADY_RIG_APPLY=1 (npm run rig:smoke:apply) to change and restore the real layout', () => {});
+  it.skip('skipped: set RIGREADY_RIG_APPLY=1 (pnpm run rig:smoke:apply) to change and restore the real layout', () => {});
 });

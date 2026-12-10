@@ -3,7 +3,7 @@
  *
  *   - The full F/A-18C checklist (every check of the two Hornet setups in the fixtures plus
  *     what the capture screen adds, 25 items or more) runs in well under 5 seconds. The
- *     time is printed; the real providers are measured by `npm run rig:smoke`.
+ *     time is printed; the real providers are measured by `pnpm run rig:smoke`.
  *   - One run asks the machine each question once: the USB device list is enumerated one
  *     time for all the device checks, not once per check, and the next run (a device was
  *     plugged in, Re-check) enumerates again.

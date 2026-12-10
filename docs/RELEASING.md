@@ -54,10 +54,10 @@ So a week with many merged pull requests is still one update for users, whenever
    - sets the version in `package.json` and `package-lock.json` together: `npm version <version> --no-git-tag-version`;
    - dates the changelog: `## <version> (not released)` becomes `## <version> (<YYYY-MM-DD>)`;
    - previews the release's description: `node scripts/release-notes.mjs <version> artifacts/release-notes.md`;
-   - passes `npm run check`.
+   - passes `pnpm run check`.
 
    A pull request, not a push: `main` is protected by the `protect-default-branch` ruleset (no deletion, no force push, the three CI jobs are required checks, nobody bypasses), and CI runs only on pull requests and on `main`, so a commit can only arrive there through a pull request whose checks passed. Tags are not covered by the ruleset.
-2. Merge it. On the rig, on `main` at that commit, from a normal (not elevated) terminal: `npm run test:e2e`, `npm run rig:smoke`, `npm run smoke:packaged`, `npm run smoke:installer`. Fill in the table below.
+2. Merge it. On the rig, on `main` at that commit, from a normal (not elevated) terminal: `pnpm run test:e2e`, `pnpm run rig:smoke`, `pnpm run smoke:packaged`, `pnpm run smoke:installer`. Fill in the table below.
 3. Tag the merge commit and push the tag:
    ```
    git checkout main && git pull --ff-only
@@ -65,7 +65,7 @@ So a week with many merged pull requests is still one update for users, whenever
    git tag -a v<version> -m "RigReady <version>"
    git push origin v<version>
    ```
-4. The Release workflow (`.github/workflows/release.yml`, about 20 minutes on GitHub's runners) checks the tag against `package.json` and makes the release notes (seconds, so a wrong tag or an undated changelog fails first), runs CI's own workflow (the parts of `npm run check`, `npm run test:e2e` in four shards and `npm run smoke:packaged`, side by side on their own runners), then builds the installer (`npm run dist`, which never publishes) and creates a **draft** GitHub release with the three files. Follow it with `gh run list --repo MCheli/RigReady --workflow release.yml` and `gh run watch`. If it fails: fix on `main` through a pull request, delete the tag (`git push --delete origin v<version>`, `git tag -d v<version>`) and tag the fixed commit. A draft it had already created is deleted by hand on GitHub.
+4. The Release workflow (`.github/workflows/release.yml`, about 20 minutes on GitHub's runners) checks the tag against `package.json` and makes the release notes (seconds, so a wrong tag or an undated changelog fails first), runs CI's own workflow (the parts of `pnpm run check`, `pnpm run test:e2e` in four shards and `pnpm run smoke:packaged`, side by side on their own runners), then builds the installer (`pnpm run dist`, which never publishes) and creates a **draft** GitHub release with the three files. Follow it with `gh run list --repo MCheli/RigReady --workflow release.yml` and `gh run watch`. If it fails: fix on `main` through a pull request, delete the tag (`git push --delete origin v<version>`, `git tag -d v<version>`) and tag the fixed commit. A draft it had already created is deleted by hand on GitHub.
 5. Verify the draft (next section) and work through the checklist against its installer.
 6. Publish the draft: on its GitHub page, Edit, make sure "Set as the latest release" is ticked and "Set as a pre-release" is not (for a beta the other way round), Publish release. Or `gh release edit v<version> --repo MCheli/RigReady --draft=false --latest`. From that moment installed apps on the channel find it, and rigready.io rebuilds itself: the release event starts a build of `main` (`.github/workflows/site.yml`), which reads the published releases, so the download buttons, the changelog's link and `/download/latest/` point at the new installer within a few minutes (`site/README.md`).
 7. Afterwards, a pull request that moves `main` to the next development version: `npm version <next>-dev.0 --no-git-tag-version` (`2.1.0-dev.0` after 2.0.0; `2.0.1-dev.0` if the next one will be a patch). The changelog gets its `## <next> (not released)` heading with the first change that lands, not before: the website shows the changelog's first section open.
@@ -103,12 +103,12 @@ Copy this into the release's description or the pull request and fill it in. A r
 
 | Check | Command | Result (date, numbers) |
 |---|---|---|
-| Unit, lint, types, ledger | `npm run check` | |
-| Scenario end-to-end | `npm run test:e2e` | |
-| Real hardware, read-only | `npm run rig:smoke` | |
-| Packaged app: enumeration, scenario, live input, input reader failure, updater against a local feed, start with Windows | `npm run smoke:packaged` | Play screen usable after ____ ms (limit 2000) |
-| Memory idle in the tray, ten minutes | `RIGREADY_MEMORY_SETTLE_SECONDS=600 npx playwright test --config playwright.packaged.config.ts -g "memory"` | ____ MB (limit 250) |
-| Installer: install without elevation, start, update on quit, uninstall keeps or removes data | `npm run smoke:installer` | |
+| Unit, lint, types, ledger | `pnpm run check` | |
+| Scenario end-to-end | `pnpm run test:e2e` | |
+| Real hardware, read-only | `pnpm run rig:smoke` | |
+| Packaged app: enumeration, scenario, live input, input reader failure, updater against a local feed, start with Windows | `pnpm run smoke:packaged` | Play screen usable after ____ ms (limit 2000) |
+| Memory idle in the tray, ten minutes | `RIGREADY_MEMORY_SETTLE_SECONDS=600 pnpm exec playwright test --config playwright.packaged.config.ts -g "memory"` | ____ MB (limit 250) |
+| Installer: install without elevation, start, update on quit, uninstall keeps or removes data | `pnpm run smoke:installer` | |
 
 ### By hand, with the installer from the draft release
 
@@ -163,7 +163,7 @@ The release day is the `<date>` below. Everything before "Part C" can be done ah
    Then:
    ```
    node scripts/release-notes.mjs 2.0.0 artifacts/release-notes.md    # read the file: it is the release's description
-   npm run check
+   pnpm run check
    git commit -am "Release 2.0.0"
    git push -u origin release/2.0.0
    gh pr create --repo MCheli/RigReady --fill
@@ -178,7 +178,7 @@ The release day is the `<date>` below. Everything before "Part C" can be done ah
    gh run list --repo MCheli/RigReady --workflow release.yml --limit 1
    gh run watch --repo MCheli/RigReady
    ```
-   The Release workflow: tag check and release notes; then CI's jobs side by side (the parts of `npm run check`, `npm run test:e2e` in four shards, `npm run setup:python` and `npm run smoke:packaged`); then `npm run setup:python`, `npm run dist`, draft release with `RigReady-Setup-2.0.0.exe`, `RigReady-Setup-2.0.0.exe.blockmap`, `latest.yml`, and the changelog section as its description. About 20 minutes.
+   The Release workflow: tag check and release notes; then CI's jobs side by side (the parts of `pnpm run check`, `pnpm run test:e2e` in four shards, `pnpm run setup:python` and `pnpm run smoke:packaged`); then `pnpm run setup:python`, `pnpm run dist`, draft release with `RigReady-Setup-2.0.0.exe`, `RigReady-Setup-2.0.0.exe.blockmap`, `latest.yml`, and the changelog section as its description. About 20 minutes.
 3. Verify the draft as described above. Nothing is published yet: a 2.0.0 install from the draft's installer that checks for updates sees v1.1.0 as GitHub's latest release and says it is up to date.
 4. After the owner publishes (Part C): `gh run list --repo MCheli/RigReady --workflow site.yml --limit 3` shows the release event's run and the build of `main` it started. A few minutes later https://rigready.io/download/ shows "RigReady 2.0.0" with the installer's size and date, the home page's button says "Download for Windows", https://rigready.io/download/latest/ lands on `RigReady-Setup-2.0.0.exe` on GitHub, and the changelog's 2.0.0 entry links to the release. Nothing on the site is edited by hand. Then the pull request for the lines that wait for the release (step 1), and one line at the top of the v1.1.0 and v1.0.1 release notes saying that version 2 replaces them, with the link to rigready.io/download.
 5. The day after: a pull request with `npm version 2.1.0-dev.0 --no-git-tag-version` (or `2.0.1-dev.0`).
@@ -188,17 +188,17 @@ The release day is the `<date>` below. Everything before "Part C" can be done ah
 On `main` at the release commit (after step A1 merged, before the tag), from a normal (not elevated) terminal, while no other RigReady test is using the desktop:
 
 ```
-npm ci
-npm run check
-npm run test:e2e
-npm run rig:smoke
-npm run setup:python
-npm run smoke:packaged
-RIGREADY_MEMORY_SETTLE_SECONDS=600 npx playwright test --config playwright.packaged.config.ts -g "memory"
-npm run smoke:installer
+pnpm install
+pnpm run check
+pnpm run test:e2e
+pnpm run rig:smoke
+pnpm run setup:python
+pnpm run smoke:packaged
+RIGREADY_MEMORY_SETTLE_SECONDS=600 pnpm exec playwright test --config playwright.packaged.config.ts -g "memory"
+pnpm run smoke:installer
 ```
 
-In PowerShell the memory line is `$env:RIGREADY_MEMORY_SETTLE_SECONDS = '600'; npx playwright test --config playwright.packaged.config.ts -g "memory"`. Fill in the "Automated, on the rig" table with the date and the numbers. `smoke:installer` installs and removes the "RigReady Test" variant only; the real install (the signed beta on the rig) is checked byte for byte afterwards.
+In PowerShell the memory line is `$env:RIGREADY_MEMORY_SETTLE_SECONDS = '600'; pnpm exec playwright test --config playwright.packaged.config.ts -g "memory"`. Fill in the "Automated, on the rig" table with the date and the numbers. `smoke:installer` installs and removes the "RigReady Test" variant only; the real install (the signed beta on the rig) is checked byte for byte afterwards.
 
 After the draft exists: verify it (commands above), leave the downloaded installer in `%TEMP%\rigready-2.0.0` for the owner, and copy the filled-in checklist into the draft's description under the changelog section (keep the section; the app shows its first line).
 
@@ -254,8 +254,8 @@ The aim is a published release within a few hours of a confirmed fix, without sk
    [security] Fixes how an imported setup file is checked. Update now.
    ```
    The marker (`[security]`, any capitals) counts in the release title or at the start of the notes (the first line, within its first 300 characters). `scripts/release-notes.mjs` copies the section into the release's description; the release title may carry it too ("RigReady 2.0.1 [security]").
-3. **Checks.** `npm run check` and the scenario end-to-end tests of what the fix touches, on the rig. The pull request runs the three CI jobs (about 35 minutes); merge when they are green. `main` takes the fix by the same pull request, or by a second one if the release branch was cut from a tag.
-4. **Tag and build.** Tag the merge commit and push the tag (step 3 above). The Release workflow (about 45 minutes) runs `npm run check`, the end-to-end tests and the packaged smoke, builds the installer, signs it when signing is configured and verifies the signature, and makes the draft. Nothing of this is skipped for a security release: a broken update would be worse than a late one.
+3. **Checks.** `pnpm run check` and the scenario end-to-end tests of what the fix touches, on the rig. The pull request runs the three CI jobs (about 35 minutes); merge when they are green. `main` takes the fix by the same pull request, or by a second one if the release branch was cut from a tag.
+4. **Tag and build.** Tag the merge commit and push the tag (step 3 above). The Release workflow (about 45 minutes) runs `pnpm run check`, the end-to-end tests and the packaged smoke, builds the installer, signs it when signing is configured and verifies the signature, and makes the draft. Nothing of this is skipped for a security release: a broken update would be worse than a late one.
 5. **Verify the draft** (above). For a signed line, also: the signature status is `Valid` and the subject is the same publisher as the release before. If it is not, do not publish; fix the signing first.
 6. **Check the update itself** before publishing: the previous release, installed on the rig, pointed at the draft's files with a local feed (`RIGREADY_UPDATE_FEED=http://127.0.0.1:<port>/`), finds the version, shows the security notice on the Play screen, and installs it on Restart to install. This is the one check by hand that matters most here, because an update that does not install leaves every user on the vulnerable version.
 7. **Publish** (step 6 above) with "Set as the latest release" ticked. From that moment every copy on the stable channel finds it at its next check.
@@ -280,10 +280,10 @@ Will 1.1.0 installs update themselves to 2.0.0 once it is published? No. 1.1.0's
 
 ## What the tools do and do not do
 
-- `npm run pack` builds the unpacked app in `release/win-unpacked` (what `smoke:packaged` runs). `npm run dist` builds the installer, its block map and `latest.yml` in `release/`. Both pass `--publish never`: electron-builder uploads nothing, ever. The only upload is the workflow's release step, and it makes a draft.
-- `npm run dist` signs the installer when the signing configuration is in the environment and builds it unsigned when none of it is ("Code signing" below). `npm run pack` and the installer smoke's test variant never sign.
+- `pnpm run pack` builds the unpacked app in `release/win-unpacked` (what `smoke:packaged` runs). `pnpm run dist` builds the installer, its block map and `latest.yml` in `release/`. Both pass `--publish never`: electron-builder uploads nothing, ever. The only upload is the workflow's release step, and it makes a draft.
+- `pnpm run dist` signs the installer when the signing configuration is in the environment and builds it unsigned when none of it is ("Code signing" below). `pnpm run pack` and the installer smoke's test variant never sign.
 - `scripts/release-notes.mjs <version> <file>` writes the version's changelog section to a file, and refuses a heading that still says "(not released)". The Release workflow runs it before the tests.
-- `npm run smoke:installer` builds a variant called "RigReady Test" (`scripts/build-test-installer.mjs`): another app id, name, shortcut, install folder, update cache and data folder (`%USERPROFILE%\.rigready-installer-test`), so it can be installed and removed on a PC that has a real RigReady without touching it. The test checks that the real install, its shortcuts, its uninstall entry, its data folder and the Windows startup list are byte for byte the same afterwards.
+- `pnpm run smoke:installer` builds a variant called "RigReady Test" (`scripts/build-test-installer.mjs`): another app id, name, shortcut, install folder, update cache and data folder (`%USERPROFILE%\.rigready-installer-test`), so it can be installed and removed on a PC that has a real RigReady without touching it. The test checks that the real install, its shortcuts, its uninstall entry, its data folder and the Windows startup list are byte for byte the same afterwards.
 - The update feed can be pointed at a folder served on the same PC with `RIGREADY_UPDATE_FEED=http://127.0.0.1:<port>/` (the smoke tests do). Any other address is ignored: an environment variable cannot make the app download from somewhere else.
 - A silent uninstall keeps the data: `"Uninstall RigReady.exe" /S`. To remove it too: `"Uninstall RigReady.exe" /S --remove-data`. Only a folder that has RigReady's log in it is ever removed.
 - CI (`.github/workflows/ci.yml`) runs the checks, the scenario end-to-end tests and the packaged smoke on `windows-latest`, on pull requests and on `main`. A runner has no game controller and no desktop session of a user, so the tests that need those skip themselves there; they run on the rig.
@@ -295,7 +295,7 @@ A scheduled task on the owner's PC ("RigReady weekly maintenance", Mondays 08:07
 
 ## Code signing
 
-The Release workflow signs the installer through Azure Artifact Signing (Microsoft's signing service, called Trusted Signing until 2025; the PowerShell module and some portal pages still carry that name) when the repository holds the signing configuration, and builds the plain unsigned installer when it holds none of it. `npm run dist` (`scripts/dist.ts`, with the decision in `scripts/lib/signing.ts`) reads the configuration from the environment, writes the electron-builder configuration it composed to `release/electron-builder.config.json`, prints `code signing: off` or `code signing: on (<publisher>, <account>/<profile>)`, and after the build reads the feed file inside the package (`release/win-unpacked/resources/app-update.yml`): a signed build must name the publisher there (the certificate's full DN, then its CN) and an unsigned build must not, or the build fails. `npm run pack` and the installer smoke's test variant never sign, whatever the environment holds.
+The Release workflow signs the installer through Azure Artifact Signing (Microsoft's signing service, called Trusted Signing until 2025; the PowerShell module and some portal pages still carry that name) when the repository holds the signing configuration, and builds the plain unsigned installer when it holds none of it. `pnpm run dist` (`scripts/dist.ts`, with the decision in `scripts/lib/signing.ts`) reads the configuration from the environment, writes the electron-builder configuration it composed to `release/electron-builder.config.json`, prints `code signing: off` or `code signing: on (<publisher>, <account>/<profile>)`, and after the build reads the feed file inside the package (`release/win-unpacked/resources/app-update.yml`): a signed build must name the publisher there (the certificate's full DN, then its CN) and an unsigned build must not, or the build fails. `pnpm run pack` and the installer smoke's test variant never sign, whatever the environment holds.
 
 ### The configuration
 
@@ -312,7 +312,7 @@ Repository variables (Settings > Secrets and variables > Actions) and secrets, w
 | `AZURE_CLIENT_ID` | secret | The app registration's application (client) id |
 | `AZURE_CLIENT_SECRET` | secret | The app registration's client secret |
 
-Either all eight are set or none of them. With all eight the build is signed; with none it is unsigned; with anything in between `npm run dist` stops with a message naming what is set and what is not, so a release meant to be signed is never built unsigned by accident and a signing attempt never starts half configured. It also stops when `RIGREADY_SIGN_PUBLISHER_DN` is not a DN whose CN is `RIGREADY_SIGN_PUBLISHER` (read with electron-updater's own parser). The workflow passes the eight to the "Build installer" step and to no other. The three secrets are what the TrustedSigning PowerShell module reads to sign in (Azure.Identity's environment credential); electron-builder installs that module on the runner and runs `Invoke-TrustedSigning` on each file it signs (`win.azureSignOptions` in the composed configuration), and nothing else needs installing there.
+Either all eight are set or none of them. With all eight the build is signed; with none it is unsigned; with anything in between `pnpm run dist` stops with a message naming what is set and what is not, so a release meant to be signed is never built unsigned by accident and a signing attempt never starts half configured. It also stops when `RIGREADY_SIGN_PUBLISHER_DN` is not a DN whose CN is `RIGREADY_SIGN_PUBLISHER` (read with electron-updater's own parser). The workflow passes the eight to the "Build installer" step and to no other. The three secrets are what the TrustedSigning PowerShell module reads to sign in (Azure.Identity's environment credential); electron-builder installs that module on the runner and runs `Invoke-TrustedSigning` on each file it signs (`win.azureSignOptions` in the composed configuration), and nothing else needs installing there.
 
 ### What signing does, and what it does not
 
@@ -350,7 +350,7 @@ Microsoft's own pages are the source for the current screens; this is the shape 
 
 - The workflow's step "Check the update signature as installed copies will" runs first after a signed build (`scripts/verify-update-signature.ts`, with `scripts/lib/updateSignature.ts`). It is electron-updater's own check of a downloaded update, not a copy of it: its `NsisUpdater` reads the publisher names from the feed file the build put into the package (`release/win-unpacked/resources/app-update.yml`) and verifies the new installer with them. The step fails unless electron-updater accepts the installer without a single warning and accepts it again from the DN alone: a build that would pass only by the CN, because the certificate's subject is no longer `RIGREADY_SIGN_PUBLISHER_DN`, stops here, with the subject electron-updater saw in the message. It was proved on 2026-11-13 against the signed 2.0.0-beta.5 installer: the names a signed build now writes pass; beta.5's own installed feed file (the CN alone) fails with electron-updater's warning "Signature validated using only CN"; a DN with another town fails and shows the real subject; another publisher is refused.
 - Then the workflow's "Verify the signatures" step (`scripts/verify-signed-installer.ps1`): `signtool verify /pa /v` and `Get-AuthenticodeSignature` (status Valid, subject CN equal to the publisher, compared the way electron-updater compares them) on the installer; a silent install into a temporary folder; the same checks on `RigReady.exe` and `Uninstall RigReady.exe` there, and the check of the step before with `resources\app-update.yml` there; a silent uninstall. No draft is made when either step fails.
-- By hand, with the feed file of a build or of an install: `npx tsx scripts/verify-update-signature.ts --installer <RigReady-Setup-x.exe> --feed <app-update.yml>` from the repository. It only reads both files.
+- By hand, with the feed file of a build or of an install: `pnpm exec tsx scripts/verify-update-signature.ts --installer <RigReady-Setup-x.exe> --feed <app-update.yml>` from the repository. It only reads both files.
 - By hand, on the installer downloaded from the draft: `signtool verify /pa /v RigReady-Setup-<version>.exe` (signtool comes with the Windows SDK, under `C:\Program Files (x86)\Windows Kits\10\bin\<version>\x64`), or the file's Properties > Digital Signatures. The script does the same with `pwsh scripts/verify-signed-installer.ps1 -Installer <file> -Publisher "<the name>" -SignaturesOnly` (on a PC without PowerShell 7, `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\verify-signed-installer.ps1` with the same arguments); without `-SignaturesOnly` it installs and uninstalls the real RigReady for the account that runs it, and it refuses to do that on a PC where RigReady is installed.
 - On the rig: the previous version, left running, updates to the draft through a local feed (the checklist above), and the log has no `ERR_UPDATER_INVALID_SIGNATURE`.
 

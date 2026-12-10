@@ -28,7 +28,7 @@ export interface SidecarLocation {
  * Finds the bundled interpreter and script.
  * Packaged: <resources>/python/python.exe and <resources>/sidecar/input_server.py
  * (both shipped through electron-builder extraResources, outside app.asar).
- * Development: resources/python (created by `npm run setup:python`) and python/.
+ * Development: resources/python (created by `pnpm run setup:python`) and python/.
  */
 export function locateSidecar(options: {
   resourcesPath?: string;
@@ -51,7 +51,7 @@ export function locateSidecar(options: {
   return err(
     'input.sidecar',
     'The input reader is not installed.',
-    `Looked for: ${candidates.map((c) => `${c.python} + ${c.script}`).join('; ')}. In development run "npm run setup:python".`
+    `Looked for: ${candidates.map((c) => `${c.python} + ${c.script}`).join('; ')}. In development run "pnpm run setup:python".`
   );
 }
 

@@ -15,7 +15,7 @@ describe('no administrator rights', () => {
   it('the rig smoke itself runs without elevation', async () => {
     const elevated = await isElevated();
     console.log(`  rig smoke runs ${elevated ? 'WITH' : 'without'} administrator rights`);
-    expect(elevated, 'run "npm run rig:smoke" from a normal (not elevated) terminal').toBe(false);
+    expect(elevated, 'run "pnpm run rig:smoke" from a normal (not elevated) terminal').toBe(false);
   });
 
   it('every reader answers without elevation: devices, monitors, processes, services, audio, registry, input', async () => {

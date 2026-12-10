@@ -1,7 +1,7 @@
 /**
  * Code signing of the release build (docs/RELEASING.md, "Code signing").
  *
- * The decision is made from the environment alone, so the same `npm run dist` builds the
+ * The decision is made from the environment alone, so the same `pnpm run dist` builds the
  * unsigned installer on a PC and a signed one in the Release workflow once the repository
  * holds the signing configuration. Five repository variables name the Azure Artifact
  * Signing endpoint, account and certificate profile, the publisher (the certificate's

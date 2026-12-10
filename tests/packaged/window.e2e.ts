@@ -1,5 +1,5 @@
 /**
- * The window of the packaged app (npm run smoke:packaged): Electron's own menu is gone, and
+ * The window of the packaged app (pnpm run smoke:packaged): Electron's own menu is gone, and
  * with it the keys that were never RigReady's.
  *
  * Two kinds of proof, both on a scenario (the fake machine):

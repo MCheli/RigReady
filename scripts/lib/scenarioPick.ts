@@ -1,7 +1,7 @@
 /**
- * Which scenario test files a set of changed files can reach (`npm run test:e2e:changed`).
+ * Which scenario test files a set of changed files can reach (`pnpm run test:e2e:changed`).
  *
- * `npm run check` runs no scenario test, so a change that breaks one is first seen on the
+ * `pnpm run check` runs no scenario test, so a change that breaks one is first seen on the
  * build server, a quarter of an hour later. This picks the scenario files worth running
  * before a push, from the paths that changed. The rules, in the order they are tried:
  *
@@ -72,7 +72,10 @@ const SHARED: readonly [RegExp, string][] = [
   [/^tests\/[^/]+\.ts$/, 'a helper the tests share'],
   [/^tests\/fixtures\//, 'test data any scenario test may read'],
   [/^playwright\.config\.ts$/, 'the settings every scenario test runs with'],
-  [/^(package(-lock)?\.json|electron\.vite\.config\.ts|tsconfig[^/]*\.json)$/, 'the build'],
+  [
+    /^(package\.json|pnpm-lock\.yaml|\.npmrc|\.nvmrc|electron\.vite\.config\.ts|tsconfig[^/]*\.json)$/,
+    'the build',
+  ],
 ];
 
 const UNKNOWN = 'not a path this script knows, so it is taken as read by all';

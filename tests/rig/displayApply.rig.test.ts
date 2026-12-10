@@ -1,6 +1,6 @@
 /**
  * Changes the real monitor layout, then puts it back. Only runs with RIGREADY_RIG_APPLY=1
- * (npm run rig:smoke:apply). The original layout is captured first and restored in a
+ * (pnpm run rig:smoke:apply). The original layout is captured first and restored in a
  * finally block; the test fails loudly if the machine does not end exactly as it began.
  */
 import { describe, expect, it } from 'vitest';
@@ -291,5 +291,5 @@ describe.runIf(enabled)('real display apply: another resolution (capture and res
 });
 
 describe.runIf(!enabled)('real display apply', () => {
-  it.skip('skipped: set RIGREADY_RIG_APPLY=1 (npm run rig:smoke:apply) to change and restore the real layout', () => {});
+  it.skip('skipped: set RIGREADY_RIG_APPLY=1 (pnpm run rig:smoke:apply) to change and restore the real layout', () => {});
 });

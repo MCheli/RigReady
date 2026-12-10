@@ -1,16 +1,16 @@
 /**
- * npm run test:e2e:changed: the scenario test files that what you changed can reach.
+ * pnpm run test:e2e:changed: the scenario test files that what you changed can reach.
  *
- * `npm run check` runs no scenario test, and the build server needs a quarter of an hour to
+ * `pnpm run check` runs no scenario test, and the build server needs a quarter of an hour to
  * say that one broke. This builds the app and runs the scenario files picked from the files
  * that differ from the base branch (committed or not, and new files too), after saying
  * which and why. The rules are in scripts/lib/scenarioPick.ts.
  *
- *   npm run test:e2e:changed                    against origin/main
- *   npm run test:e2e:changed -- --list          say what would run, and run nothing
- *   npm run test:e2e:changed -- --base=main     against another branch or commit
- *   npm run test:e2e:changed -- --no-build      the app in out/ is already this code
- *   npm run test:e2e:changed -- --workers=1     anything else goes to Playwright as it is
+ *   pnpm run test:e2e:changed                    against origin/main
+ *   pnpm run test:e2e:changed --list          say what would run, and run nothing
+ *   pnpm run test:e2e:changed --base=main     against another branch or commit
+ *   pnpm run test:e2e:changed --no-build      the app in out/ is already this code
+ *   pnpm run test:e2e:changed --workers=1     anything else goes to Playwright as it is
  */
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
