@@ -31,7 +31,7 @@ The build fails on a page of the manual without front matter, a title or a descr
 
 ```
 node site/build.mjs                     # builds _site/ (reads releases from the GitHub API)
-pnpm exec serve _site                         # or any static server
+pnpm dlx serve _site                    # or any static server
 RELEASES_JSON=file.json node site/build.mjs   # offline, with a saved copy of the releases list
 ```
 
