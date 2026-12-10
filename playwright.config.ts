@@ -12,7 +12,7 @@ const slow = !!process.env['CI'];
  */
 const shard = /^(\d+)\/(\d+)$/.exec(process.env['E2E_SHARD'] ?? '');
 
-/** Scenario end-to-end tests against the built app (npm run test:e2e). */
+/** Scenario end-to-end tests against the built app (pnpm run test:e2e). */
 export default defineConfig({
   testDir: './tests/e2e',
   testMatch: '**/*.e2e.ts',

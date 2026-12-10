@@ -127,34 +127,34 @@ Clone the repository, open [Claude Code](https://claude.com/claude-code) in it, 
 
 ## Run from source
 
-Windows 10 or 11, Node.js 22.12 or newer.
+Windows 10 or 11, Node.js 22.12 or newer (`.nvmrc` names the version CI uses) and pnpm 10 (`npm install --global pnpm@10` once; it then runs the version `package.json` names).
 
 ```
 git clone https://github.com/MCheli/rigready.git
 cd rigready
-npm ci
-npm run dev:scenario -- flying-all-good   # the app on a recorded rig; touches nothing real
+pnpm install
+pnpm run dev:scenario flying-all-good   # the app on a recorded rig; touches nothing real
 ```
 
 To run against your own PC:
 
 ```
-npm run setup:python   # once: the small Python runtime the controller reader needs
-npm run dev            # uses the real machine and the real data folder
+pnpm run setup:python   # once: the small Python runtime the controller reader needs
+pnpm run dev            # uses the real machine and the real data folder
 ```
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `npm run dev:scenario -- <scenario>` | The app on a recorded rig in a temp folder. Without a name it lists the scenarios. |
-| `npm run dev` | The app on the real machine and the real `~/.rigready`. |
-| `npm run check` | Typecheck, lint, format check, unit tests with coverage, ledger check. |
-| `npm run test:e2e` | Builds, then drives the app on recorded scenarios; screenshots go to `artifacts/screens/`. |
-| `npm run rig:smoke` | Read-only checks against real hardware. |
-| `npm run smoke:packaged` | Builds the unpacked app and tests it. |
-| `npm run smoke:installer` | Builds a test installer, installs, updates and uninstalls it. |
-| `npm run dist` | Builds the installer into `release/`. Never publishes. |
+| `pnpm run dev:scenario <scenario>` | The app on a recorded rig in a temp folder. Without a name it lists the scenarios. |
+| `pnpm run dev` | The app on the real machine and the real `~/.rigready`. |
+| `pnpm run check` | Typecheck, lint, format check, unit tests with coverage, ledger check. |
+| `pnpm run test:e2e` | Builds, then drives the app on recorded scenarios; screenshots go to `artifacts/screens/`. |
+| `pnpm run rig:smoke` | Read-only checks against real hardware. |
+| `pnpm run smoke:packaged` | Builds the unpacked app and tests it. |
+| `pnpm run smoke:installer` | Builds a test installer, installs, updates and uninstalls it. |
+| `pnpm run dist` | Builds the installer into `release/`. Never publishes. |
 
 ## Where data lives
 

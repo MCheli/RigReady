@@ -3,7 +3,7 @@
 // installer configuration with another identity (app id, name, shortcut, data folder),
 // so installing and removing it cannot touch a real RigReady on the same PC.
 //
-//   node scripts/build-test-installer.mjs      (part of npm run smoke:installer)
+//   node scripts/build-test-installer.mjs      (part of pnpm run smoke:installer)
 //
 // Nothing is published: both builds run with --publish never, and the update feed
 // written into the test variant points at a dead address on this PC.

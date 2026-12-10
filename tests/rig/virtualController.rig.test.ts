@@ -1,11 +1,11 @@
 /**
- * The virtual controller on the real ViGEmBus driver. Not part of `npm run rig:smoke`: it
+ * The virtual controller on the real ViGEmBus driver. Not part of `pnpm run rig:smoke`: it
  * plugs a virtual Xbox 360 controller in for a few seconds, which every running game and
  * Steam would see. Run it by hand, with nothing else open:
  *
- *   cross-env RIGREADY_RIG_PAD=1 npx vitest run --config vitest.rig.config.ts tests/rig/virtualController.rig.test.ts
+ *   pnpm exec cross-env RIGREADY_RIG_PAD=1 vitest run --config vitest.rig.config.ts tests/rig/virtualController.rig.test.ts
  *
- * Needs the driver installed by the owner and `npm run setup:python` (the helper and
+ * Needs the driver installed by the owner and `pnpm run setup:python` (the helper and
  * ViGEmClient.dll). It changes nothing else: no HidHide, no files outside the repository.
  */
 import path from 'node:path';

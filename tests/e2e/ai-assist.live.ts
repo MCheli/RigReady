@@ -4,10 +4,10 @@
  * prompt caching, refusal fallback header, streaming) is accepted, the event stream is
  * read by the app's own parser and the answer validates.
  *
- * Not part of `npm run check`, the e2e suite or CI (it is not a *.e2e.ts or *.test.ts file).
+ * Not part of `pnpm run check`, the e2e suite or CI (it is not a *.e2e.ts or *.test.ts file).
  * Costs a fraction of a cent. Run by hand:
  *
- *   PowerShell:  $env:ANTHROPIC_API_KEY = [Environment]::GetEnvironmentVariable('ANTHROPIC_API_KEY','User'); npx tsx tests/e2e/ai-assist.live.ts
+ *   PowerShell:  $env:ANTHROPIC_API_KEY = [Environment]::GetEnvironmentVariable('ANTHROPIC_API_KEY','User'); pnpm exec tsx tests/e2e/ai-assist.live.ts
  *
  * Prints the status, the token counts and the number of suggestions only. The key and the
  * answer are never printed or written anywhere.

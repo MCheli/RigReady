@@ -2,13 +2,13 @@
  * Changing an iRacing binding, held against the owner's real bindings files. It goes with
  * the six steps in docs/research/iracing-bindings.md, "The second look".
  *
- * Not part of `npm run rig:smoke`: every test here is skipped unless RIGREADY_RIG_IRACING
+ * Not part of `pnpm run rig:smoke`: every test here is skipped unless RIGREADY_RIG_IRACING
  * says which step to run. Neither step writes to Documents\iRacing or starts iRacing. They
  * read the real files; whatever they change is a copy under the temp folder.
  *
  * Before the owner tries a change in iRacing, with iRacing closed:
  *
- *   cross-env RIGREADY_RIG_IRACING=before npx vitest run --config vitest.rig.config.ts tests/rig/iracingBindingsEdit.rig.test.ts
+ *   pnpm exec cross-env RIGREADY_RIG_IRACING=before vitest run --config vitest.rig.config.ts tests/rig/iracingBindingsEdit.rig.test.ts
  *
  *   Copies the bindings files (with app.ini and the control profiles, which say which file
  *   iRacing reads) to a temp profile and lets RigReady bind one button and one key there,
@@ -20,7 +20,7 @@
  *
  * After the owner changed bindings with RigReady, looked at them in iRacing and closed it:
  *
- *   cross-env RIGREADY_RIG_IRACING=after RIGREADY_RIG_IRACING_ACTIONS=HeadlightFlash,BlackBoxShowNext npx vitest run --config vitest.rig.config.ts tests/rig/iracingBindingsEdit.rig.test.ts
+ *   pnpm exec cross-env RIGREADY_RIG_IRACING=after RIGREADY_RIG_IRACING_ACTIONS=HeadlightFlash,BlackBoxShowNext vitest run --config vitest.rig.config.ts tests/rig/iracingBindingsEdit.rig.test.ts
  *
  *   Reads the same real file as iRacing left it and the copy kept before. The two must
  *   differ in the named actions only, and each of those records must be byte for byte

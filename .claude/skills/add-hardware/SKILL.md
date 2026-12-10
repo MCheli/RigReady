@@ -31,7 +31,7 @@ Search the repository for the maker and model: `src/features/devices/core/family
 
 ## Step 2 of 9: get ready
 
-Check `node --version` (22.12 or newer) and `git --version`. Run `npm ci` if `node_modules` is missing, and `npm run setup:python` if `resources/python` is missing (RigReady needs it to read real controllers). Make the branch: `git fetch origin`, then `git switch -c hardware/<maker>-<model> origin/main`.
+Check `node --version` (22.12 or newer), `pnpm --version` (10; if it is missing, `npm install --global pnpm@10`) and `git --version`. Run `pnpm install` if `node_modules` is missing, and `pnpm run setup:python` if `resources/python` is missing (RigReady needs it to read real controllers). Make the branch: `git fetch origin`, then `git switch -c hardware/<maker>-<model> origin/main`.
 
 ## Step 3 of 9: before, and the device's identity
 
@@ -39,7 +39,7 @@ Give the user these commands for a PowerShell window of their own, in the reposi
 
 ```powershell
 $env:RIGREADY_HOME = "$env:USERPROFILE\.rigready-contrib"
-npm run dev
+pnpm run dev
 ```
 
 Then, one at a time:
@@ -80,15 +80,15 @@ Key on vendor and product id or on the reported name, never on a serial or insta
 
 ## Step 7 of 9: tests, scenario, screenshots, ledger
 
-- Unit tests: `npx vitest run <file>` for each one you changed.
-- A scenario `fixtures/scenarios/<feature>-<device>.yaml` that adds the device to a recorded PC with `plugDevice`, with a made-up `instanceId` and controller `guid` in the shape of `fixtures/scenarios/cheat-sheets-known-devices.yaml` (its `productGuid` is derived from the ids, as there). Run `npx vitest run tests/unit/scenarioMode.test.ts`.
-- A scenario test `tests/e2e/<feature>-<device>.e2e.ts`, modelled on `tests/e2e/cheat-sheets-known-devices.e2e.ts`: it opens the sheet or the tester, checks the names, sends a press with `sendInput` and checks the right label lights, and takes `shot()`s. Run `npm run build`, then `npx playwright test tests/e2e/<file>`. Tell the user a test window opens for a minute and is best left alone. Look at every screenshot, and show the user their paths.
-- A ledger entry in `docs/requirements/ledger.yaml`: the next free id of its area (`SHEET-` for cheat sheets, `DEV-` for devices; check with a search), `title`, `job`, `done_means` a user could observe, `status: in_progress` until step 8 passes, and `evidence` (test ids as `file#title`, screenshot paths). `npm run ledger:check`.
-- `npm run check`, then `npm run test:e2e:changed`.
+- Unit tests: `pnpm exec vitest run <file>` for each one you changed.
+- A scenario `fixtures/scenarios/<feature>-<device>.yaml` that adds the device to a recorded PC with `plugDevice`, with a made-up `instanceId` and controller `guid` in the shape of `fixtures/scenarios/cheat-sheets-known-devices.yaml` (its `productGuid` is derived from the ids, as there). Run `pnpm exec vitest run tests/unit/scenarioMode.test.ts`.
+- A scenario test `tests/e2e/<feature>-<device>.e2e.ts`, modelled on `tests/e2e/cheat-sheets-known-devices.e2e.ts`: it opens the sheet or the tester, checks the names, sends a press with `sendInput` and checks the right label lights, and takes `shot()`s. Run `pnpm run build`, then `pnpm exec playwright test tests/e2e/<file>`. Tell the user a test window opens for a minute and is best left alone. Look at every screenshot, and show the user their paths.
+- A ledger entry in `docs/requirements/ledger.yaml`: the next free id of its area (`SHEET-` for cheat sheets, `DEV-` for devices; check with a search), `title`, `job`, `done_means` a user could observe, `status: in_progress` until step 8 passes, and `evidence` (test ids as `file#title`, screenshot paths). `pnpm run ledger:check`.
+- `pnpm run check`, then `pnpm run test:e2e:changed`.
 
 ## Step 8 of 9: after, on the user's rig
 
-Write the proof as numbered steps under "Proof on a rig" in the research note: what to do, and what they should see. Then the user runs it in their build (close `npm run dev`, start it again with the same `RIGREADY_HOME`), one step per message:
+Write the proof as numbered steps under "Proof on a rig" in the research note: what to do, and what they should see. Then the user runs it in their build (close `pnpm run dev`, start it again with the same `RIGREADY_HOME`), one step per message:
 
 - The same pages as step 3. Every control pressed lights its own label, and each is named as the maker names it.
 - Every axis moved end to end; for a wheel base, the wheel to each end and each pedal to the floor, one at a time.

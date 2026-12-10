@@ -3,7 +3,7 @@
 # with the app (extraResources -> <app>/resources/python), so users never need Python
 # installed.
 #
-#   npm run setup:python
+#   pnpm run setup:python
 
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"

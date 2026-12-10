@@ -1,6 +1,6 @@
 // Renders every icon RigReady ships from the brand masters in assets/brand:
 //
-//   npm run icons
+//   pnpm run icons
 //
 // The masters are assets/brand/rigready.svg (48 px and more) and rigready-small.svg (32 px
 // and less: heavier strokes, so the mark still reads at 16 px). From them:

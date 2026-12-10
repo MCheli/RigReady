@@ -30,7 +30,7 @@ Search the whole diff for: the user's Windows name and user folder, the PC's nam
 
 ## Step 4: the checks
 
-`git fetch origin`, then `git merge origin/main` if `main` moved (a merge, not a rebase). Then `npm run check` and `npm run test:e2e:changed`. Fix what fails. The e2e run changes other flows' screenshots: put those back with `git checkout -- artifacts/screens/<their flow>` and commit only the change's own paths (never `git add -A`). Write the commit message in plain words: what changed and why.
+`git fetch origin`, then `git merge origin/main` if `main` moved (a merge, not a rebase). Then `pnpm run check` and `pnpm run test:e2e:changed`. Fix what fails. The e2e run changes other flows' screenshots: put those back with `git checkout -- artifacts/screens/<their flow>` and commit only the change's own paths (never `git add -A`). Write the commit message in plain words: what changed and why.
 
 ## Step 5: fork and push
 

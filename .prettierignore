@@ -7,5 +7,5 @@ coverage/
 artifacts/
 fixtures/
 src/legacy/
-package-lock.json
+pnpm-lock.yaml
 *.md

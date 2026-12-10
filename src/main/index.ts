@@ -12,7 +12,7 @@ import {
 } from 'electron';
 import path from 'node:path';
 import { z } from 'zod';
-// The brand mark (assets/brand, rendered by `npm run icons`): the .ico carries every size
+// The brand mark (assets/brand, rendered by `pnpm run icons`): the .ico carries every size
 // Windows draws, so the window, the tray, a shortcut and the Jump List all show the same
 // mark in a development run as in the installed app, where it is also the exe's icon.
 import appIconPath from '../../assets/icon.ico?asset';

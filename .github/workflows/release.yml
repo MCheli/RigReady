@@ -60,19 +60,23 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # pnpm first, so that setup-node can cache its store. Its version is package.json's
+      # packageManager; Node's is .nvmrc.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '24'
-          cache: 'npm'
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
 
-      # The runner's virus scanner scans every file as it is written, which makes npm ci and
+      # The runner's virus scanner scans every file as it is written, which makes pnpm install and
       # the build several times slower; the tests had it off too (ci.yml).
       - name: Prepare the runner
         shell: pwsh
         run: |
           try { Set-MpPreference -DisableRealtimeMonitoring $true -ErrorAction Stop } catch { Write-Host "virus scanner left on: $_" }
 
-      - run: npm ci
+      - run: pnpm install --frozen-lockfile
 
       # The same section of CHANGELOG.md the prepare job checked, written again here for the
       # draft's description: the file does not travel between jobs.
@@ -83,7 +87,7 @@ jobs:
         run: node scripts/release-notes.mjs $env:TAG artifacts/release-notes.md
 
       # The DirectInput sidecar needs its Python runtime inside the installer.
-      - run: npm run setup:python
+      - run: pnpm run setup:python
 
       # electron-builder never publishes (--publish never); the release step below does.
       # The build is signed through Azure Artifact Signing when the repository has the five
@@ -91,7 +95,7 @@ jobs:
       # build when it has none of them; anything in between fails here with a message
       # (docs/RELEASING.md, "Code signing"). Only this step sees these values.
       - name: Build installer
-        run: npm run dist
+        run: pnpm run dist
         env:
           RIGREADY_SIGN_ENDPOINT: ${{ vars.RIGREADY_SIGN_ENDPOINT }}
           RIGREADY_SIGN_ACCOUNT: ${{ vars.RIGREADY_SIGN_ACCOUNT }}
@@ -113,7 +117,7 @@ jobs:
         shell: pwsh
         run: |
           $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
-          npx tsx scripts/verify-update-signature.ts --installer "release/RigReady-Setup-$version.exe" --feed release/win-unpacked/resources/app-update.yml
+          pnpm exec tsx scripts/verify-update-signature.ts --installer "release/RigReady-Setup-$version.exe" --feed release/win-unpacked/resources/app-update.yml
 
       # A signed build is checked the way an installed RigReady will check it as an update:
       # signtool and Get-AuthenticodeSignature on the installer, then on the program and the

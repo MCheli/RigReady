@@ -12,15 +12,15 @@ Read `docs/PRODUCT.md` (what the app is), `docs/ARCHITECTURE.md` (how it is put 
 
 ## Setup
 
-Windows 10 or 11 and Node.js 22.12 or newer.
+Windows 10 or 11, Node.js 22.12 or newer (`.nvmrc` names the version CI uses) and pnpm 10 (`npm install --global pnpm@10` once; it then runs the version `package.json` names).
 
 ```
-npm ci
-npm run check       # every commit is checked: here, or by GitHub on its pull request
-npm run test:e2e    # the app driven on recorded rigs; no real hardware needed
+pnpm install
+pnpm run check       # every commit is checked: here, or by GitHub on its pull request
+pnpm run test:e2e    # the app driven on recorded rigs; no real hardware needed
 ```
 
-Use `npm run dev:scenario -- <scenario>` to run the app while developing. It runs on a recorded rig in a temp folder. `npm run dev` uses your real machine and your real `~/.rigready`.
+Use `pnpm run dev:scenario <scenario>` to run the app while developing. It runs on a recorded rig in a temp folder. `pnpm run dev` uses your real machine and your real `~/.rigready`.
 
 ## Rules
 
@@ -33,7 +33,7 @@ Use `npm run dev:scenario -- <scenario>` to run the app while developing. It run
 
 ## Pull requests
 
-Keep them small: one change each. `npm run check` and `npm run test:e2e` must pass (CI runs both on Windows). The pull request template asks for a short summary, the problem, the solution, what you considered but did not implement, how you tested it, what you would like the reviewer to look at, and how AI assistance was used. For anything on screen, attach the screenshot the scenario run produced.
+Keep them small: one change each. `pnpm run check` and `pnpm run test:e2e` must pass (CI runs both on Windows). The pull request template asks for a short summary, the problem, the solution, what you considered but did not implement, how you tested it, what you would like the reviewer to look at, and how AI assistance was used. For anything on screen, attach the screenshot the scenario run produced.
 
 The maintainer reads every pull request before it is merged, against the rules above: writes go through `FileStore`, programs start with an argument array, the ledger entry and its evidence are in the same pull request. A green CI run is needed, not sufficient.
 

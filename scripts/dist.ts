@@ -1,5 +1,5 @@
 /**
- * npm run dist: builds the installer in release/ with electron-builder, signed when the
+ * pnpm run dist: builds the installer in release/ with electron-builder, signed when the
  * signing configuration is in the environment and unsigned when none of it is
  * (scripts/lib/signing.ts; docs/RELEASING.md, "Code signing"). Nothing is published:
  * electron-builder runs with --publish never, and only the Release workflow uploads files.

@@ -1,6 +1,6 @@
 // Runs the app in development on a scenario instead of the real machine:
 //
-//   npm run dev:scenario -- flying-pedals-unplugged
+//   pnpm run dev:scenario flying-pedals-unplugged
 //
 // The app uses fixture-backed providers and a temp data folder; nothing real is touched.
 import { spawn } from 'node:child_process';
@@ -17,7 +17,7 @@ if (!file || !existsSync(file)) {
     .filter((f) => f.endsWith('.yaml'))
     .map((f) => `  ${f.slice(0, -5)}`)
     .join('\n');
-  console.error(`Usage: npm run dev:scenario -- <scenario>\n\nScenarios:\n${available}`);
+  console.error(`Usage: pnpm run dev:scenario <scenario>\n\nScenarios:\n${available}`);
   process.exit(2);
 }
 

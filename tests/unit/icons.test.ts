@@ -1,5 +1,5 @@
 /**
- * The icon files are rendered from the brand masters by `npm run icons` (scripts/icons.mjs)
+ * The icon files are rendered from the brand masters by `pnpm run icons` (scripts/icons.mjs)
  * and committed. This keeps a stale or hand-edited copy from shipping: the .ico has every
  * size Windows draws, the PNGs are the sizes the code expects, the installer sidebar is what
  * NSIS wants, the website's favicon is the small master, and the masters use the design

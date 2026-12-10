@@ -1,5 +1,5 @@
 /**
- * One click in the packaged app (npm run smoke:packaged), against release/win-unpacked.
+ * One click in the packaged app (pnpm run smoke:packaged), against release/win-unpacked.
  *
  * Two kinds of proof:
  *

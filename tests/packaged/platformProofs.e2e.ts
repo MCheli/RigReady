@@ -1,5 +1,5 @@
 /**
- * More of the packaged smoke (npm run smoke:packaged), against release/win-unpacked:
+ * More of the packaged smoke (pnpm run smoke:packaged), against release/win-unpacked:
  * what the platform requirements ask to see in the packaged app on the real machine.
  * Live input in the tester, a failing input reader, memory while idle in the tray, the
  * real updater against a feed on this PC, and a script window that is really there

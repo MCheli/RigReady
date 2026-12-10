@@ -2,7 +2,7 @@
  * The real Windows registry write behind FileStore (src/core/files/registryValues.ts), on
  * a key of this test's own that it makes and removes with reg.exe. It touches nothing else
  * in the registry, and its journal and backups go to a temp folder, not to the real data
- * folder. It writes, so it runs only with RIGREADY_RIG_APPLY=1 (npm run rig:smoke:apply).
+ * folder. It writes, so it runs only with RIGREADY_RIG_APPLY=1 (pnpm run rig:smoke:apply).
  */
 import { execFileSync } from 'node:child_process';
 import { promises as fs } from 'node:fs';

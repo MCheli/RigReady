@@ -1,6 +1,6 @@
 /**
- * PLAT-016: the gates. `npm run ledger:check` fails on a "done" entry without evidence or
- * with evidence that does not exist; `npm run check` is typecheck, lint, format, unit
+ * PLAT-016: the gates. `pnpm run ledger:check` fails on a "done" entry without evidence or
+ * with evidence that does not exist; `pnpm run check` is typecheck, lint, format, unit
  * tests with a coverage threshold and the ledger check; and CI runs every part of it on
  * every push to main and on every pull request.
  * (The validator's own cases are in scripts/lib/lib.test.ts.)
@@ -21,7 +21,7 @@ afterEach(async () => {
   cleanup = undefined;
 });
 
-/** Runs the real command line of `npm run ledger:check` on a ledger file. */
+/** Runs the real command line of `pnpm run ledger:check` on a ledger file. */
 function ledgerCheck(file: string): { status: number | null; output: string } {
   const tsx = path.join(repoRoot, 'node_modules', 'tsx', 'dist', 'cli.mjs');
   const run = spawnSync(process.execPath, [tsx, 'scripts/ledger-check.ts', file], {
@@ -103,17 +103,17 @@ describe('PLAT-016 the ledger check', () => {
   }, 120_000);
 });
 
-describe('PLAT-016 npm run check, and CI', () => {
+describe('PLAT-016 pnpm run check, and CI', () => {
   it('check is typecheck, lint, format, unit tests with coverage and the ledger check, in that order', async () => {
     const pkg = JSON.parse(await fs.readFile(path.join(repoRoot, 'package.json'), 'utf8')) as {
       scripts: Record<string, string>;
     };
     expect(pkg.scripts['check']!.split('&&').map((s) => s.trim())).toEqual([
-      'npm run typecheck',
-      'npm run lint',
-      'npm run format:check',
-      'npm run test:coverage',
-      'npm run ledger:check',
+      'pnpm run typecheck',
+      'pnpm run lint',
+      'pnpm run format:check',
+      'pnpm run test:coverage',
+      'pnpm run ledger:check',
     ]);
     // Both projects are type-checked for real, lint covers the whole tree.
     expect(pkg.scripts['typecheck']).toMatch(/tsc --noEmit -p tsconfig\.node\.json/);
@@ -130,7 +130,7 @@ describe('PLAT-016 npm run check, and CI', () => {
     }
   });
 
-  it('CI runs every part of npm run check on every push to main, and on pull requests into main', async () => {
+  it('CI runs every part of pnpm run check on every push to main, and on pull requests into main', async () => {
     interface Step {
       name?: string;
       run?: string;
@@ -172,7 +172,7 @@ describe('PLAT-016 npm run check, and CI', () => {
     // No job runs the whole command: on one runner its unit tests alone took eight to thirteen
     // minutes, the longest job of every run. CI runs the command's parts, and all of them.
     const parts = pkg.scripts['check']!.split('&&').map((s) => s.trim());
-    const rest = parts.filter((part) => part !== 'npm run test:coverage');
+    const rest = parts.filter((part) => part !== 'pnpm run test:coverage');
     expect(rest).toHaveLength(parts.length - 1);
 
     // Everything but the unit tests: one job, in the command's order. Windows: the app, its
@@ -184,12 +184,12 @@ describe('PLAT-016 npm run check, and CI', () => {
     expect(still['runs-on']).toMatch(/^windows-/);
     expect(still.needs).toBeUndefined();
     expect(still.if).toBeUndefined();
-    expect(commands(still)).toEqual(['npm ci', ...rest]);
+    expect(commands(still)).toEqual(['pnpm install --frozen-lockfile', ...rest]);
 
-    // The unit tests: `npm run test:coverage` itself, with a report for the merge and without
+    // The unit tests: `pnpm run test:coverage` itself, with a report for the merge and without
     // the limits (a part of the tests reaches a part of the code: one shard of four alone had
     // 54 to 76% of the lines), on one Windows runner per shard. Besides preparing the runner
-    // (its virus scanner has timed the unit tests out), a shard is nothing but npm ci and
+    // (its virus scanner has timed the unit tests out), a shard is nothing but pnpm install and
     // that command, and one failing shard does not stop the others.
     const measures = ['lines', 'functions', 'statements', 'branches'];
     expect(pkg.scripts['test:coverage:shard']).toBe(
@@ -200,7 +200,7 @@ describe('PLAT-016 npm run check, and CI', () => {
         ...measures.map((measure) => `--coverage.thresholds.${measure}=0`),
       ].join(' ')
     );
-    const shards = running('npm run test:coverage:shard');
+    const shards = running('pnpm run test:coverage:shard');
     expect(shards).toHaveLength(1);
     const [unitId, unit] = shards[0]!;
     const numbers = unit.strategy?.matrix?.['shard'] ?? [];
@@ -213,8 +213,8 @@ describe('PLAT-016 npm run check, and CI', () => {
     expect(unit.needs).toBeUndefined();
     expect(unit.if).toBeUndefined();
     expect(commands(unit)).toEqual([
-      'npm ci',
-      `npm run test:coverage:shard -- --shard=\${{ matrix.shard }}/${total}`,
+      'pnpm install --frozen-lockfile',
+      `pnpm run test:coverage:shard --shard=\${{ matrix.shard }}/${total}`,
     ]);
     // Each shard hands its report on, and a shard that wrote none fails.
     const keep = unit.steps.find((step) => step.uses?.startsWith('actions/upload-artifact@'))!;
@@ -232,7 +232,7 @@ describe('PLAT-016 npm run check, and CI', () => {
     // merge. The job runs only when every shard passed. Vitest merges whatever reports it
     // finds, and three of four still cleared the limits (83.9%), so they are counted first.
     expect(pkg.scripts['test:coverage:merge']).toBe('vitest --merge-reports --coverage');
-    const merging = running('npm run test:coverage:merge');
+    const merging = running('pnpm run test:coverage:merge');
     expect(merging).toHaveLength(1);
     const [coverageId, coverage] = merging[0]!;
     expect(coverage['runs-on']).toMatch(/^windows-/);
@@ -243,7 +243,7 @@ describe('PLAT-016 npm run check, and CI', () => {
       step.uses?.startsWith('actions/download-artifact@')
     );
     const countAt = coverage.steps.findIndex((step) => step.run?.includes(`-ne ${total}`));
-    const mergeAt = coverage.steps.findIndex((step) => step.run === 'npm run test:coverage:merge');
+    const mergeAt = coverage.steps.findIndex((step) => step.run === 'pnpm run test:coverage:merge');
     expect(fetchAt).toBeGreaterThanOrEqual(0);
     expect(countAt).toBeGreaterThan(fetchAt);
     expect(mergeAt).toBeGreaterThan(countAt);

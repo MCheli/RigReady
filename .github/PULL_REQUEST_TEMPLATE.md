@@ -44,8 +44,8 @@ If you tried it on real hardware or in a game, say which, and what you saw.
 
 ## Checklist
 
-- [ ] `npm run check` passes
-- [ ] `npm run test:e2e` passes, or the scenarios you ran are named above
+- [ ] `pnpm run check` passes
+- [ ] `pnpm run test:e2e` passes, or the scenarios you ran are named above
 - [ ] The requirement's entry in `docs/requirements/ledger.yaml` and its evidence are in this pull request
 - [ ] The manual page under `docs/manual/` is updated if what the app does changed
 - [ ] Files outside RigReady's data folder are changed only through `FileStore`, and programs are started with an argument array

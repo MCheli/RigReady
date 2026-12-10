@@ -8,8 +8,8 @@
  *
  * Read-only with respect to the machine. NOTES.md in the rig folder is never touched.
  *
- *   npm run rig:record -- <name>
- *   npm run rig:record -- <name> --only=files,registry     refresh some parts, keep the rest
+ *   pnpm run rig:record <name>
+ *   pnpm run rig:record <name> --only=files,registry     refresh some parts, keep the rest
  *
  * Parts: devices, displays, processes, services, audio, input, registry, hidhide, files.
  */
@@ -238,7 +238,7 @@ async function main(): Promise<void> {
   const only = onlyArg ? new Set(onlyArg.slice('--only='.length).split(',')) : undefined;
   const want = (part: string): boolean => !only || only.has(part);
   if (!name || !/^[a-z0-9][a-z0-9-]*$/.test(name)) {
-    console.error('Usage: npm run rig:record -- <name>   (lower-case letters, digits, dashes)');
+    console.error('Usage: pnpm run rig:record <name>   (lower-case letters, digits, dashes)');
     process.exit(2);
   }
   const projectRoot = path.resolve(import.meta.dirname, '..');

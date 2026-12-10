@@ -1,6 +1,6 @@
 import { defineConfig } from '@playwright/test';
 
-/** Packaged smoke test against release/win-unpacked (npm run smoke:packaged). */
+/** Packaged smoke test against release/win-unpacked (pnpm run smoke:packaged). */
 export default defineConfig({
   testDir: './tests/packaged',
   testMatch: '**/*.e2e.ts',

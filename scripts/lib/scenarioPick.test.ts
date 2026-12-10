@@ -35,7 +35,7 @@ const all = Object.keys(world.specs).sort();
 const files = (changed: string[]): string[] =>
   pickScenarioFiles(changed, world).specs.map((spec) => spec.file);
 
-describe('scenario files picked from what changed (npm run test:e2e:changed)', () => {
+describe('scenario files picked from what changed (pnpm run test:e2e:changed)', () => {
   it('a scenario test that changed runs, and one that was deleted does not', () => {
     const picked = pickScenarioFiles(['tests/e2e/tray.e2e.ts', 'tests/e2e/gone.e2e.ts'], world);
     expect(picked).toEqual({
@@ -61,7 +61,8 @@ describe('scenario files picked from what changed (npm run test:e2e:changed)', (
     ['tests/helpers.ts', 'a helper the tests share'],
     ['tests/fixtures/features/x.json', 'test data any scenario test may read'],
     ['playwright.config.ts', 'the settings every scenario test runs with'],
-    ['package-lock.json', 'the build'],
+    ['pnpm-lock.yaml', 'the build'],
+    ['.npmrc', 'the build'],
     ['electron.vite.config.ts', 'the build'],
     ['fixtures/dcs-actions/F-16C_50.json', 'a fixture no scenario test names'],
     ['assets/icon.png', 'not a path this script knows'],

@@ -1,4 +1,4 @@
-/** npm run ledger:check — validates docs/requirements/ledger.yaml. Passes when the file is absent. */
+/** pnpm run ledger:check — validates docs/requirements/ledger.yaml. Passes when the file is absent. */
 import path from 'node:path';
 import { validateLedger } from './lib/ledger';
 
