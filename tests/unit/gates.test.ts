@@ -164,7 +164,7 @@ describe('PLAT-016 pnpm run check, and CI', () => {
       job.needs === undefined ? [] : Array.isArray(job.needs) ? job.needs : [job.needs];
     const commands = (job: Job): string[] =>
       job.steps
-        .filter((step) => step.name !== 'Prepare the runner')
+        .filter((step) => step.name !== 'Prepare the runner' && step.name !== 'Install pnpm')
         .flatMap((step) => (step.run ? [step.run] : []));
     const running = (start: string): [string, Job][] =>
       jobs.filter(([, job]) => job.steps.some((step) => step.run?.startsWith(start)));
@@ -189,8 +189,8 @@ describe('PLAT-016 pnpm run check, and CI', () => {
     // The unit tests: `pnpm run test:coverage` itself, with a report for the merge and without
     // the limits (a part of the tests reaches a part of the code: one shard of four alone had
     // 54 to 76% of the lines), on one Windows runner per shard. Besides preparing the runner
-    // (its virus scanner has timed the unit tests out), a shard is nothing but pnpm install and
-    // that command, and one failing shard does not stop the others.
+    // (its virus scanner has timed the unit tests out) and installing pnpm, a shard is nothing
+    // but pnpm install and that command, and one failing shard does not stop the others.
     const measures = ['lines', 'functions', 'statements', 'branches'];
     expect(pkg.scripts['test:coverage:shard']).toBe(
       [

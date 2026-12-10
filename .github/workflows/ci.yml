@@ -45,14 +45,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # pnpm first, so that setup-node can cache its store. Its version is package.json's
-      # packageManager; Node's is .nvmrc.
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-
+      # Node from .nvmrc, then pnpm at package.json's packageManager version (this repository's
+      # Actions settings do not run pnpm/action-setup).
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
-          cache: 'pnpm'
+
+      - name: Install pnpm
+        shell: bash
+        run: npm install --global "pnpm@$(node -p "require('./package.json').packageManager.split('@')[1]")" --no-audit --no-fund
 
       - run: pnpm install --frozen-lockfile
 
@@ -82,14 +83,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # pnpm first, so that setup-node can cache its store. Its version is package.json's
-      # packageManager; Node's is .nvmrc.
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-
+      # Node from .nvmrc, then pnpm at package.json's packageManager version (this repository's
+      # Actions settings do not run pnpm/action-setup).
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
-          cache: 'pnpm'
+
+      - name: Install pnpm
+        shell: bash
+        run: npm install --global "pnpm@$(node -p "require('./package.json').packageManager.split('@')[1]")" --no-audit --no-fund
 
       # The runner scans every file as it is written, which makes the unit tests' temp-folder
       # work several times slower: five of them timed out at 30 s on 2026-11-06 (the suite took
@@ -127,14 +129,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # pnpm first, so that setup-node can cache its store. Its version is package.json's
-      # packageManager; Node's is .nvmrc.
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-
+      # Node from .nvmrc, then pnpm at package.json's packageManager version (this repository's
+      # Actions settings do not run pnpm/action-setup).
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
-          cache: 'pnpm'
+
+      - name: Install pnpm
+        shell: bash
+        run: npm install --global "pnpm@$(node -p "require('./package.json').packageManager.split('@')[1]")" --no-audit --no-fund
 
       - run: pnpm install --frozen-lockfile
 
@@ -188,14 +191,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # pnpm first, so that setup-node can cache its store. Its version is package.json's
-      # packageManager; Node's is .nvmrc.
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-
+      # Node from .nvmrc, then pnpm at package.json's packageManager version (this repository's
+      # Actions settings do not run pnpm/action-setup).
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
-          cache: 'pnpm'
+
+      - name: Install pnpm
+        shell: bash
+        run: npm install --global "pnpm@$(node -p "require('./package.json').packageManager.split('@')[1]")" --no-audit --no-fund
 
       # GitHub's Windows runners scan every file as it is written, which makes the temp-folder
       # work of the tests several times slower, and their desktop is 1024x768: the app's
@@ -250,14 +254,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # pnpm first, so that setup-node can cache its store. Its version is package.json's
-      # packageManager; Node's is .nvmrc.
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-
+      # Node from .nvmrc, then pnpm at package.json's packageManager version (this repository's
+      # Actions settings do not run pnpm/action-setup).
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
-          cache: 'pnpm'
+
+      - name: Install pnpm
+        shell: bash
+        run: npm install --global "pnpm@$(node -p "require('./package.json').packageManager.split('@')[1]")" --no-audit --no-fund
 
       # GitHub's Windows runners scan every file as it is written, which makes the temp-folder
       # work of the tests several times slower, and their desktop is 1024x768: the app's
