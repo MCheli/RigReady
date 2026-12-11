@@ -339,7 +339,7 @@ ${betaLine}
 const fromSource = `<section class="source" aria-labelledby="source-title">
   <div class="wrap narrow">
     <h2 id="source-title">${stable ? 'Build it from source' : 'Run it from source today'}</h2>
-    <p>Windows 10 or 11, Node.js 22.12 or newer and pnpm 10 (<code>npm install --global pnpm@10</code>). The last command runs the app on a recorded rig in a temporary folder; it changes nothing on your PC.</p>
+    <p>Windows 10 or 11, Node.js 22.22.2 or newer (or 24.15 or newer) and pnpm 10 (<code>npm install --global pnpm@10</code>). The last command runs the app on a recorded rig in a temporary folder; it changes nothing on your PC.</p>
 <pre><code>git clone ${REPO_URL}.git
 cd rigready
 pnpm install

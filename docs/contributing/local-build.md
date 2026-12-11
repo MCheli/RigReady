@@ -2,7 +2,7 @@
 
 Clone the repository, open Claude Code in it (`claude`), and say "build my own copy of RigReady": the `local-build` skill walks you through this page. Everything here also works by hand. A copy of your own is how you use a change before it is merged, or one you never send in.
 
-You need Windows 10 or 11, [Git](https://git-scm.com/download/win) and [Node.js](https://nodejs.org/) 22.12 or newer and pnpm 10 (`npm install --global pnpm@10` once; it then runs the version `package.json` names). Every command below is run in the repository's folder, in PowerShell.
+You need Windows 10 or 11, [Git](https://git-scm.com/download/win) and [Node.js](https://nodejs.org/) 22.22.2 or newer (or 24.15 or newer) and pnpm 10 (`npm install --global pnpm@10` once; it then runs the version `package.json` names). Every command below is run in the repository's folder, in PowerShell.
 
 ## 1. Get the code
 

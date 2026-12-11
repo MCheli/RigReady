@@ -16,7 +16,7 @@ claude
 
 Claude Code picks the matching guide from `.claude/skills/` and walks you through it one step at a time. It reads the code and the research, writes the change and its tests, and tells you exactly what to do on your rig. You press the controls, look inside the game, and decide. You can also start a guide by name: `/add-hardware`, `/add-game`, `/local-build` or `/open-pull-request`.
 
-You need Windows 10 or 11, [Git](https://git-scm.com/download/win), [Node.js](https://nodejs.org/) 22.12 or newer, pnpm 10 (`npm install --global pnpm@10`), a Claude Code subscription, and the hardware or game on your PC. A GitHub account is needed only to send your change in.
+You need Windows 10 or 11, [Git](https://git-scm.com/download/win), [Node.js](https://nodejs.org/) 22.22.2 or newer (or 24.15 or newer), pnpm 10 (`npm install --global pnpm@10`), a Claude Code subscription, and the hardware or game on your PC. A GitHub account is needed only to send your change in.
 
 ## Which guide
 

@@ -30,7 +30,7 @@ If you used RigReady 1: version 2 is a rebuild and does not read its setups as t
 
 ## Run from source
 
-Until the first release, and whenever you want the development version: Windows 10 or 11, Node.js 22.12 or newer and pnpm 10 (`npm install --global pnpm@10` once; it then runs the version `package.json` names).
+Until the first release, and whenever you want the development version: Windows 10 or 11, Node.js 22.22.2 or newer (or 24.15 or newer) and pnpm 10 (`npm install --global pnpm@10` once; it then runs the version `package.json` names).
 
 ```
 git clone https://github.com/MCheli/rigready.git
