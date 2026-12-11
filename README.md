@@ -127,7 +127,7 @@ Clone the repository, open [Claude Code](https://claude.com/claude-code) in it, 
 
 ## Run from source
 
-Windows 10 or 11, Node.js 22.12 or newer (`.nvmrc` names the version CI uses) and pnpm 10 (`npm install --global pnpm@10` once; it then runs the version `package.json` names).
+Windows 10 or 11, Node.js 22.22.2 or newer, or 24.15 or newer (`.nvmrc` names the version CI uses) and pnpm 10 (`npm install --global pnpm@10` once; it then runs the version `package.json` names).
 
 ```
 git clone https://github.com/MCheli/rigready.git
