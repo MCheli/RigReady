@@ -80,8 +80,17 @@ test('nuclear option bindings: each device’s bindings as the game saved them, 
   await expect(page.getByTestId('palette')).toBeHidden();
 
   // The cheat sheets draw the same bindings, through the reader this feature registers.
+  // Wait for the cheat sheets page itself: until its route has loaded, the bindings page is
+  // still on screen, and it names the game and (on the keyboard, Space) Fire as well.
   await page.getByTestId('nuclear-option-bindings-cheat-sheet').click();
-  await expect(page.locator('.rr-page')).toContainText('Nuclear Option');
-  await expect(page.locator('.rr-page')).toContainText('Fire');
+  const sheet = page.getByTestId('cheat-sheets-page');
+  await expect(sheet).toHaveAttribute('data-ready', 'true');
+  await expect(page.getByTestId('sheet-name')).toHaveText('Nuclear Option');
+  // The busiest hands-on device comes first: the throttle, with the gear on Button 18.
+  await expect(page.getByTestId('sheet-title')).toHaveText('Throttle - HOTAS Warthog');
+  await expect(sheet).toContainText('Toggle Gear');
+  await page.locator('[data-testid="sheet-device"][data-title="Joystick - HOTAS Warthog"]').click();
+  await expect(page.getByTestId('sheet-title')).toHaveText('Joystick - HOTAS Warthog');
+  await expect(sheet).toContainText('Fire');
   await shot('cheat-sheet');
 });
