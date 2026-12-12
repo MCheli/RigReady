@@ -99,7 +99,13 @@ test('devices: the user says what an unknown controller is, and new setups and t
   // The choices, with RigReady's own reading first.
   await kind.click();
   await expect(page.getByRole('option').first()).toHaveText('Not known');
-  await expect(page.getByRole('option', { name: 'Something else', exact: true })).toBeVisible();
+  // The list draws only the lines that fit (Vuetify 4.4's virtual scroll), so the last choice is
+  // reached the way a user does: scroll the open list to its end, then back to the top.
+  const open = page.locator('.v-overlay--active [role="listbox"]');
+  await open.evaluate((el) => (el.scrollTop = el.scrollHeight));
+  await expect(open.getByRole('option', { name: 'Something else', exact: true })).toBeVisible();
+  await open.evaluate((el) => (el.scrollTop = 0));
+  await expect(open.getByRole('option').first()).toHaveText('Not known');
   await shot('choices');
   await page.getByRole('option', { name: 'Wheel', exact: true }).click();
   await expect(kind).toHaveAttribute('data-said', 'wheel');
