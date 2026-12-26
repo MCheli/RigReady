@@ -1,0 +1,66 @@
+# Throwaway: checks the 2.1.1 candidate on clean Windows runners. Never merged, publishes nothing.
+name: Check 2.1.1
+on:
+  push:
+    branches: ['check/2.1.1-installer']
+permissions:
+  contents: read
+jobs:
+  check:
+    name: ${{ matrix.job }}
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        job: [installer, bundle, update-path]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: '.nvmrc'
+      - shell: bash
+        run: npm install --global "pnpm@$(node -p "require('./package.json').packageManager.split('@')[1]")" --no-audit --no-fund
+      - shell: pwsh
+        run: |
+          try { Set-MpPreference -DisableRealtimeMonitoring $true -ErrorAction Stop } catch { Write-Host "$_" }
+          try { Set-DisplayResolution -Width 1920 -Height 1080 -Force -ErrorAction Stop } catch { Write-Host "$_" }
+      - run: pnpm install --frozen-lockfile
+      - if: matrix.job != 'update-path'
+        run: pnpm run setup:python
+      - if: matrix.job == 'installer'
+        run: pnpm run build && node scripts/check-sidecar.mjs && node scripts/build-test-installer.mjs && pnpm exec playwright test --config playwright.installer.config.ts installer.e2e.ts
+      - if: matrix.job == 'bundle'
+        run: pnpm run dist
+      - if: matrix.job == 'bundle'
+        shell: bash
+        run: |
+          ls -l release/*.exe release/*.blockmap release/latest.yml
+          cat release/latest.yml release/win-unpacked/resources/app-update.yml
+          npx asar extract release/win-unpacked/resources/app.asar app-out
+          node -p "'packaged version ' + require('./app-out/package.json').version"
+          ls app-out app-out/node_modules
+          node -p "'koffi ' + require('./app-out/node_modules/koffi/package.json').version"
+          echo "electron $(cat release/win-unpacked/version 2>/dev/null)"
+          ELECTRON_RUN_AS_NODE=1 ./release/win-unpacked/RigReady.exe -p "JSON.stringify(process.versions)"
+      - if: matrix.job == 'update-path'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FROM_VERSION: '2.0.1'
+          TO_VERSION: '2.1.0'
+        run: |
+          gh release download "v$FROM_VERSION" --repo MCheli/RigReady --dir from --pattern '*.exe'
+          gh release download "v$TO_VERSION" --repo MCheli/RigReady --dir to
+          export FROM_DIR="$(cygpath -w "$PWD/from")" TO_DIR="$(cygpath -w "$PWD/to")"
+          pnpm exec playwright test --config playwright.installer.config.ts updatePath.e2e.ts
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.job }}
+          path: |
+            artifacts/screens/installer-smoke/
+            artifacts/update-path/
+            artifacts/playwright-installer/
+          if-no-files-found: ignore
+          retention-days: 7
