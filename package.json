@@ -134,7 +134,7 @@
     ]
   },
   "dependencies": {
-    "koffi": "^3.5.0"
+    "koffi": "^3.5.1"
   },
   "devDependencies": {
     "@mdi/font": "^7.4.47",
