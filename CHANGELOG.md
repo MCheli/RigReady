@@ -1,12 +1,14 @@
 # Changelog
 
-## 2.2.0 (not released)
+## 2.1.1 (2026-12-26)
 
-### Changed
+[security] A security update: a newer browser engine under the app. Update now.
 
-- Electron, which RigReady is built on, is updated to 44.13.3 (Node.js 24.24.0, with the fixes of Node.js's December 2026 security release, and newer Chromium and V8 fixes). The build runs on Node.js 24.24.0 too, and the updater and the tool that builds the installer now read version numbers with semver 7.8.6, which closes the advisory published against the earlier version.
-- The tool that builds the installer (electron-builder) now unpacks with node-tar 8, and the build tools start programs with cross-spawn 7.1.2; both close the advisories published against their earlier versions, and neither is part of the installed app.
-- The tool that packs the app into its archive (@electron/asar) is updated to 4.3.4, which brings glob 14.0.9 to the build tools in place of glob 7. Neither is part of the installed app.
+- Electron, which RigReady is built on, is updated from 44.11.5 to 44.13.3. That brings in the fixes made since to Chromium and V8, the browser and JavaScript engines inside it, among them one for a critical flaw in how V8 reads damaged JSON (CVE-2026-143945), and Node.js 24.24.0 with the fixes of its December 2026 security release.
+- koffi, which RigReady uses to call Windows, is updated from 3.3.8 to 3.5.1, with a fix for a rare crash.
+- The other libraries inside the app are updated too, among them the ones behind the AI assistant connection and the window's controls. The updater now reads version numbers with semver 7.8.6, which closes the advisory published against the earlier version.
+- Nothing about what RigReady does has changed.
+- The tools that build the installer are updated for the advisories published against node-tar and cross-spawn. They are not part of the installed app.
 
 ## 2.1.0 (2026-11-27)
 
