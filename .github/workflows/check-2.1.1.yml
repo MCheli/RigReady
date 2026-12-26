@@ -13,8 +13,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ref: [release/2.1.1, v2.1.0]
-        n: [1, 2]
+        ref: [release/2.1.1]
+        n: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -31,4 +31,4 @@ jobs:
           if [ -f pnpm-lock.yaml ]; then npm i -g pnpm@10.34.9 --no-audit --no-fund; pnpm install --frozen-lockfile; else npm ci --no-audit --no-fund; fi
           npm run build
       - shell: bash
-        run: npx playwright test dcs-setup fly-depth -g "SimAppPro not running fails only|opens on the setup used last" --repeat-each 25 --retries 0
+        run: pnpm exec playwright test dcs-setup fly-depth -g "SimAppPro not running fails only|opens on the setup used last" --repeat-each 25 --retries 0
