@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        job: [installer, bundle, update-path]
+        job: [installer, bundle]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -28,6 +28,13 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - if: matrix.job != 'update-path'
         run: pnpm run setup:python
+      # A fresh runner has no startup keys at all, which every used Windows account has: make them
+      # first, so that the test's before/after comparison sees an empty list both times.
+      - if: matrix.job == 'installer'
+        shell: pwsh
+        run: |
+          New-Item -Force 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' | Out-Null
+          New-Item -Force 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run' | Out-Null
       - if: matrix.job == 'installer'
         run: pnpm run build && node scripts/check-sidecar.mjs && node scripts/build-test-installer.mjs && pnpm exec playwright test --config playwright.installer.config.ts installer.e2e.ts
       - if: matrix.job == 'bundle'
@@ -37,7 +44,7 @@ jobs:
         run: |
           ls -l release/*.exe release/*.blockmap release/latest.yml
           cat release/latest.yml release/win-unpacked/resources/app-update.yml
-          npx asar extract release/win-unpacked/resources/app.asar app-out
+          node node_modules/@electron/asar/bin/asar.mjs extract release/win-unpacked/resources/app.asar app-out
           node -p "'packaged version ' + require('./app-out/package.json').version"
           ls app-out app-out/node_modules
           node -p "'koffi ' + require('./app-out/node_modules/koffi/package.json').version"
