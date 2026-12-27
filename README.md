@@ -21,7 +21,7 @@ People with a flight or racing rig on a PC that is also used for other things. G
 
 ## Status
 
-The current release is 2.1.0, from 27 November 2026, and it is what this page describes; it added Nuclear Option to the games whose bindings RigReady reads and changes. Version 2.0.0, released 13 November 2026, was a rebuild from the ground up. The installer is on the [download page](https://rigready.io/download/) and under [Releases](https://github.com/MCheli/RigReady/releases). Version 2 replaces version 1.1.0, the first RigReady, from February 2026: it does not read version 1's setups as they are, and 1.1.0 does not update itself to 2.
+The current release is 2.1.1, from 27 December 2026, a security update. Version 2.1.0, from 27 November 2026, added Nuclear Option to the games whose bindings RigReady reads and changes. Version 2.0.0, released 13 November 2026, was a rebuild from the ground up. The installer is on the [download page](https://rigready.io/download/) and under [Releases](https://github.com/MCheli/RigReady/releases). Version 2 replaces version 1.1.0, the first RigReady, from February 2026: it does not read version 1's setups as they are, and 1.1.0 does not update itself to 2.
 
 `docs/requirements/ledger.yaml` lists every requirement with its status and the evidence for it; `CHANGELOG.md` says what each version contains and what is still open.
 
