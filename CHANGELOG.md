@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.1.1 (2026-12-26)
+## 2.1.1 (2026-12-27)
 
 [security] A security update: a newer browser engine under the app. Update now.
 
